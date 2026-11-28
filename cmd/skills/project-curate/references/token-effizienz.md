@@ -1,6 +1,6 @@
 # Token-Effizienz — Teil A/B
 
-Dieser Katalog ist anders gebaut als die zehn Inhalts-Kataloge und wird in **Schritt 7** angewendet, nicht in Schritt 4 verbucht. **Teil A** richtet sich an dich als einsetzende KI und kommt **nie** als Text in die Zieldatei; **Teil B** ist der einzige Block, der (bedingt) als Inhalt übernommen wird.
+Dieser Katalog ist anders gebaut als die zehn Inhalts-Kataloge von `project-rules`: Er wird von `/cmd:project-curate` angewendet, Teil A in Schritt 3, Teil B in Schritt 5. Teil A richtet sich an dich als einsetzende KI und bleibt Arbeitsanweisung, kein Text der Zieldatei; Teil B ist der einzige Block, der (bedingt) als Inhalt übernommen wird.
 
 ## Teil A — Überarbeitungskatalog (Arbeitsanweisung, nicht Inhalt der Datei)
 
@@ -32,7 +32,7 @@ Die folgenden Regeln richten sich an dich als einsetzende KI und steuern, wie du
 
 ## Teil B — Verankerte Pflegeregel (Inhalt, der in die Datei übernommen wird)
 
-Anders als Teil A wird der folgende Block als Inhalt in die Zieldatei übernommen. Er richtet sich an den Agenten, der diese Datei pflegt, und greift nur, wenn dieser sie selbst fortschreibt (siehe Schritt 7). Halte ihn knapp, sonst widerspricht er seinem eigenen Zweck.
+Anders als Teil A wird der folgende Block als Inhalt in die Zieldatei übernommen. Er richtet sich an den Agenten, der diese Datei pflegt, und greift nur, wenn dieser sie selbst fortschreibt (siehe Schritt 5). Halte ihn knapp, sonst widerspricht er seinem eigenen Zweck.
 
 ### Diese Datei pflegen
 - Formuliere neue oder geänderte Regeln knapp und faktisch überprüfbar; keine Floskeln, keine Redundanz.

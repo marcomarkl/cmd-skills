@@ -1,10 +1,10 @@
 # Befundklassen — mit Originalbeleg und Quelle
 
-Diese Datei gehört zu Schritt 2 von `/cmd:project-audit`. Sie ist **Arbeitsanweisung an dich**, kein Zieltext: Nichts hieraus wird in eine Projektdatei kopiert. Sie lädt selbst keine weitere Datei.
+Diese Datei gehört zu Schritt 2 von `/cmd:project-audit`. Sie ist Arbeitsanweisung an dich, kein Zieltext: Nichts hieraus wird in eine Projektdatei kopiert. Sie lädt selbst keine weitere Datei.
 
-**Setze keinen Befund aus dem Gedächtnis.** Jede Klasse unten trägt den englischen Originalsatz, auf den sie sich stützt, samt Leitfaden und Abschnitt. Findest du im Projekt etwas, das zu keiner Klasse passt, ist es kein Befund dieses Skills — nenne es als Beobachtung, statt eine Klasse zu erfinden.
+Jede Klasse unten trägt den englischen Originalsatz, auf den sie sich stützt, samt Leitfaden und Abschnitt. Findest du im Projekt etwas, das zu keiner Klasse passt, ist es kein Befund dieses Skills — nenne es als Beobachtung, statt eine Klasse zu erfinden.
 
-Belege geholt am 18. September 2026 als Roh-Markdown von `platform.claude.com/docs/en/build-with-claude/prompt-engineering/`. Die Angaben sind an die Leitfassung dieses Tages gebunden; ändert sich ein Leitfaden, ändert sich die Klasse.
+Belege geholt am 18. September 2026 als Roh-Markdown von `platform.claude.com/docs/en/build-with-claude/prompt-engineering/`, am 28. November 2026 wörtlich gegengeprüft (Klasse C an den geänderten Wortlaut angepasst) und um die Klassen L und M aus den Leitfäden zu Claude Opus 5.5 und Claude Fable 5.2 ergänzt. Laut dem Leitfaden zu Opus 5.5 bleiben die Muster aus „Prompting Claude Opus 5" ein tragfähiger Ausgangspunkt; die Fable-5.2-Seite baut auf denen zu Fable 5 und 5.1 auf. Die Angaben sind an die Leitfassung dieser Tage gebunden; ändert sich ein Leitfaden, ändert sich die Klasse.
 
 ## A — Verifikations-Scaffolding
 
@@ -30,7 +30,7 @@ Belege geholt am 18. September 2026 als Roh-Markdown von `platform.claude.com/do
 
 **Beleg** (Prompting Claude Fable 5.1, „Formatting in chat"):
 
-> Earlier models overused bullets and bold in chat, and many prompts carry anti-formatting rules written to hold that down. Claude Fable 5.1 leans the other way: it uses bold less and is less likely to reach for headers, lists, or quotation marks. If your prompt contains anti-formatting language, remove it or replace it with a rule that says when specific formatting is appropriate.
+> Earlier models overused bullets and bold in chat, and many prompts carry anti-formatting rules written to reduce that. Claude Fable 5.1 tends toward the opposite: it uses bold less and is less likely to reach for headers, lists, or quotation marks. If your prompt contains anti-formatting language, remove it or replace it with a rule that says when specific formatting is appropriate.
 
 **Nicht betroffen:** eine Regel, die Formatierung **an den Inhalt bindet** („Listen für gleichartige Mengen, Prosa für zusammenhängende Logik"), und eine Regel, die einen ausdrücklichen Wunsch des Nutzers nach minimaler Formatierung befolgt.
 
@@ -41,6 +41,10 @@ Belege geholt am 18. September 2026 als Roh-Markdown von `platform.claude.com/do
 **Beleg** (Prompting Claude Fable 5, „Recommended scaffolding changes"):
 
 > Prompts, skills, or harness instructions that tell the model to echo, transcribe, or explain its internal reasoning as response text can trigger the `reasoning_extraction` refusal category on Claude Fable 5, causing elevated fallbacks to Claude Opus 4.8. Audit existing skills and system prompts for reflection or show-your-thinking instructions when migrating.
+
+**Beleg** (Prompting Claude Fable 5.2, „Safeguard refusals"; gleichlautend Prompting Claude Opus 5.5, „Safeguard refusals"):
+
+> If your prompts, skills, or tool descriptions ask the model to write out its reasoning in the response, remove those instructions.
 
 **Nicht betroffen:** die Aufforderung, eine **Begründung** oder eine **Annahme** zu nennen. Gemeint ist das Wiedergeben des internen Denkens, nicht das Begründen eines Ergebnisses.
 
@@ -109,4 +113,34 @@ Diese Gruppe ist die verlässlichste, weil der Wortlaut bekannt ist: Frühere Fa
 - „Verfeinere das Verständnis, bis kein Raum für Fehldeutung bleibt." → Klasse J, ersetzt durch eine Wesentlichkeitsschwelle: nachfragen nur, wo verschiedene Lesarten zu wesentlich verschiedener Arbeit führen.
 - Ein Abschnitt `## Mehrdeutigkeit zuerst klären` → derselbe Fall wie die vorige Zeile; heute heißt er „Mehrdeutigkeit nach Wirkung klären".
 
-Diese vier sind der Grund, warum ein bereits gehärtetes Projekt diesen Skill braucht.
+- „Lagere ausgabestarke Teilarbeiten (Exploration, Recherche, Log- und Testauswertung) in einen separaten Kontext aus, statt sie im Hauptkontext anzuhäufen." und der Abschnitt `## Verbose Arbeit in separaten Kontext auslagern` → Klasse M, ersetzt durch die zweckgebundene Fassung „Teilarbeit auslagern, wo es einen Zweck hat" (Parallelarbeit, ausgabestarkes Rohmaterial, unabhängige Prüfung). Die drei Ausnahmen darunter bleiben.
+
+Diese fünf sind der Grund, warum ein bereits gehärtetes Projekt diesen Skill braucht.
+
+## L — Absolute Vorsicht ohne Geltungsbereich
+
+**Erkennen:** „nie", „niemals", „never", „unter keinen Umständen" in einer Regel, die keine Ausnahme nennt und keinen Grund trägt, oder eine Häufung von Vorsichtsregeln, die das Modell Routineschritte zur Freigabe vorlegen lässt.
+
+**Beleg** (Prompting Claude Fable 5.2, „Keep caution from piling up"):
+
+> The model treats an instruction that contains “never” as absolute. For example, write “ask for approval before deleting files” instead of “never delete files” if you want the model to keep responsibility over an action.
+
+**Beleg** (Claude Code, Best practices, „What you can stop doing"): Betonung durch IMPORTANT oder Großschreibung lässt die aktuellen Modelle eine Regel überanwenden; eine Regel, die sich nicht beugen darf, gehört in einen Hook oder eine deny-Regel.
+
+**Gegenmaßnahme:** die Regel mit Geltungsbereich und Grund neu fassen („frag vor dem Löschen von Dateien"), Routineschritte, die keine Freigabe brauchen, ausdrücklich nennen.
+
+**Nicht betroffen:** ein Verbot, das absolut gemeint ist und seinen Grund trägt, etwa Geheimnisse nicht im Klartext auszugeben. Der Befund verlangt, dass die Regel im Projekt erkennbar eine Ausnahme haben soll oder Routinearbeit blockiert.
+
+## M — Stehende Delegationsanweisung
+
+**Erkennen:** Regeln, die Delegation an Subagenten pauschal vorschreiben, statt sie an einen Zweck zu binden, etwa „lagere Recherche immer an einen Subagenten aus" oder „nutze Subagenten, um den Kontext zu schonen".
+
+**Beleg** (Prompting Claude Fable 5.2, „Review prompts and harnesses designed for earlier models"):
+
+> Lines that tell the model to delegate can sit in system prompts, skills, and agent files. Read those files before you migrate and remove the lines you no longer need if the model delegates too much in testing.
+
+**Beleg** (Claude Code, Best practices, „What you can stop doing"): „Use subagents to protect your context window" steht dort unter den überholten Ratschlägen; Subagenten tragen weiter bei paralleler Arbeit, bei ausgabestarker Arbeit, deren Rohmaterial niemand braucht, und bei unabhängiger Prüfung.
+
+**Gegenmaßnahme:** die Delegation an einen dieser Zwecke binden oder streichen.
+
+**Nicht betroffen:** eine Delegation zur unabhängigen Prüfung durch einen frischen Kontext, und parallele Teilarbeit mit klar abgegrenztem Auftrag.

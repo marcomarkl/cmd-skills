@@ -67,7 +67,7 @@ run "plan-grill"   "/cmd:plan-grill Beispiel: soll ich Feature X bauen" "steelma
 run "plan-review"  "/cmd:plan-review" "plan|blickwinkel|einordnung|kein plan"
 # execute: braucht freigegebenen Plan -> ExitPlanMode/Bitte um Plan
 run "plan-execute" "/cmd:plan-execute" "plan|freigegeben|exitplanmode|umsetz"
-# project-setup: Eroeffnungszug sind die vier Feststellungen plus die Aufrufliste der drei
+# project-setup: Eroeffnungszug sind die vier Feststellungen plus die Aufrufliste der fuenf
 # Einrichtungs-Skills. Erster Skill der Suite OHNE Schreibpfad — der sonst uebliche Vorbehalt
 # fehlt hier nicht aus Versehen, es gibt schlicht keinen Schreibzweig auszunehmen.
 # Achtung: "claude -p" laeuft ohne --permission-mode, und die Erhebung besteht aus

@@ -48,7 +48,7 @@ Der Plan selbst wurde in den Runden direkt geändert. Rücknahme per Kennung: �
 
 **Eröffnungszug:** die vier Feststellungen, kurz und benannt — Wurzel leer oder gewachsen, git-Lage samt erkanntem Repo-Root, maßgebliche Regeldatei (`CLAUDE.md`, `AGENTS.md`, beide, keine, Symlink oder Import-Hülle), vorhandenes `.claude/`. Kein Kanon-Vergleich, keine Ablage-Inventur, kein Projektprofil.
 
-**Dann die Liste**, alle drei Schritte immer enthalten, je Eintrag vier Angaben:
+**Dann die Liste**, die Schritte 1 bis 5 samt 3a immer enthalten, Schritt 0 nur ohne Repo, je Eintrag vier Angaben:
 
 ```
 0. git init                       (nur ohne Repo)
@@ -65,24 +65,39 @@ Der Plan selbst wurde in den Runden direkt geändert. Rücknahme per Kennung: �
 
 2. /cmd:project-structure         (optional: Fokus oder Pfad)
    Vorbedingung: keine gegenüber Schritt 1 — die beiden sind unabhängig
-   Fasst an: ...
+   Fasst an: die Ablage, verschiebt Bestand, schreibt den Wegweiser `## Ablage`
    Abnahme (am Projekt): Abschnitt `## Ablage` in der maßgeblichen CLAUDE.md
           — im leeren Ordner legt project-structure die Datei selbst an, nur `## Ablage`
    Abnahme (im Bericht): die Zeilenbilanz geht auf
 
-3. /cmd:project-rules             (optional: Pfad zur Zieldatei, hier gefüllt)
+3. /cmd:project-audit             (optional: Fokus oder Pfad)
+   Vorbedingung: nur sinnvoll bei vorhandenem Prompttext
+   Fasst an: nichts — liest und erzeugt einen Plan
+   Abnahme (im Bericht): Plan mit Befunden oder die Feststellung, dass keiner standhielt
+
+3a. /cmd:plan-review, dann /cmd:plan-execute
+   Vorbedingung: Schritt 3 hat einen Plan erzeugt
+   Fasst an: erst den Plan, dann die Dateien, die er nennt
+   Abnahme (am Projekt): die im Plan genannten Stellen sind geändert
+
+4. /cmd:project-rules             (optional: Pfad zur Zieldatei, hier gefüllt)
    Vorbedingung: Schritt 2 gelaufen (Wegweiser existiert und wird mitgehärtet);
           Zieldatei und Projektprofil bestätigt
    Fasst an: genau diese eine Datei
    Abnahme: kein Kriterium am Projekt — der Skill hinterlässt keine Marke;
           das schwächste hinreichende ist sein Abdeckungs-Register im Bericht
+
+5. /cmd:project-curate            (optional: Pfad zur Zieldatei)
+   Vorbedingung: Schritt 4 gelaufen
+   Fasst an: dieselbe Regeldatei, nur verdichtend
+   Abnahme (im Bericht): die Maß-Zeile nennt Zeilen und Zeichen vorher und nachher
 ```
 
-Die Vorbedingungen sind **Reihenfolge-Hinweise, keine Sperren** — jeder der drei läuft auch für sich. Die Reihenfolge trägt einen Halbsatz je *belegter* Abhängigkeit; für die Naht Schritt 1 → Schritt 2 gibt es keine, und der Skill sagt das, statt sie zu erfinden.
+Die Vorbedingungen sind **Reihenfolge-Hinweise, keine Sperren** — jeder Skill läuft auch für sich. Die Reihenfolge trägt einen Halbsatz je *belegter* Abhängigkeit (settings, structure und audit jeweils vor rules; curate nach rules); für die Naht Schritt 1 → Schritt 2 gibt es keine, und der Skill sagt das, statt sie zu erfinden.
 
 Jedes Kriterium ist gekennzeichnet, ob es **am Projekt** ablesbar ist oder nur **im Bericht** des Laufs steht. Randfälle erscheinen als Zusatz am betroffenen Schritt: fehlendes Repo, Aufruf aus einem Unterordner (mit offengelegtem Repo-Root und beiden Deutungen), `CLAUDE.md` und `AGENTS.md` als getrennte echte Dateien, leerer Ordner ohne erhebbares Projektprofil, und an Schritt 1 der Vorbehalt, dass der Zeitanker-Hook bei **neu angelegter** `settings.json` erst nach `/hooks` oder in einer neuen Session greift.
 
-**Was der Skill nicht tut:** ausführen, schreiben, anlegen, und feststellen, was schon gelaufen ist. Er kann die drei nicht aufrufen (ihre Sperre `disable-model-invocation`) und macht ihre Arbeit auch nicht selbst nach. Ein Schritt wird nie weggelassen, weil er erledigt aussieht — was die Erhebung ergibt, wird zum Hinweis am Schritt.
+**Was der Skill nicht tut:** ausführen, schreiben, anlegen, und feststellen, was schon gelaufen ist. Er kann die fünf nicht aufrufen (ihre Sperre `disable-model-invocation`) und macht ihre Arbeit auch nicht selbst nach. Ein Schritt wird nie weggelassen, weil er erledigt aussieht — was die Erhebung ergibt, wird zum Hinweis am Schritt.
 
 ## project-rules
 
@@ -92,21 +107,24 @@ Jedes Kriterium ist gekennzeichnet, ob es **am Projekt** ablesbar ist oder nur *
 
 **Was der Skill nicht tut:** verschieben, umbenennen, Ordner anlegen. Auslagerungsreife Blöcke erscheinen im Protokoll als markiert mit vorgesehenem Ziel, herausgelöst wird nichts — dafür folgt die Empfehlung, `/cmd:project-structure` zu fahren.
 
-**Änderungsprotokoll** (Chat-Notiz, nach dem Token-Effizienz-Pass):
+**Änderungsprotokoll** (Chat-Notiz, nach der Abschlussprüfung gegen Register und Diff):
 
 ```
 ## Gehärtet: <Pfad zur maßgeblichen Datei>
 Projektprofil: <Profil> (bestätigt: ja/nein)
 Prosasprache: <de/en> · AGENTS.md/CLAUDE.md-Drift: <eine Quelle / Symlink vorgeschlagen / n/a>
 
-### Ergänzt / Geschärft / Bereits vorhanden / Bewusst weggelassen / Konflikte / Verdichtet
+### Ergänzt / Geschärft / Bereits vorhanden / Bewusst weggelassen / Konflikte
 - <Werkzeug> → <Abschnitt>: <Regel in Kurzform, im Projekt verankert>
+
+### Nicht kürzbar — Übergabe an project-curate
+- <Regel> → <Abschnitt>: markiert in <Katalog>
 
 ### Ablage und Artefakte
 - Vorgefunden / Verankert / Auslagerungsreif markiert / Empfohlen anzulegen
 
 ### Abdeckung
-Alle zehn Inhalts-Kataloge durchgegangen, jede Regel in genau einer Kategorie verbucht, Token-Effizienz-Pass angewendet.
+Alle zehn Inhalts-Kataloge durchgegangen, jede Regel in genau einer Kategorie verbucht.
 ```
 Die letzte Zeile ist der Vollständigkeitsbeleg und trägt **keine Quote**: Was als eine Regel zählt, ist nicht festgelegt, also wäre eine Zahl nicht reproduzierbar und ein Fehlschätzer unauffällig. Sie behauptet nur, was tatsächlich getan wurde; den Nachweis trägt das Abdeckungs-Register.
 
@@ -221,7 +239,7 @@ Maß: <Zeilen vorher> → <nachher> · <Zeichen vorher> → <nachher>
 Marken: <Protokoll von project-rules / selbst aus den Katalogen gelesen / nicht erreichbar>
 Schreibweise: <gezielt editiert / neu geschrieben, weil …>
 
-### Zusammengeführt / Gekürzt / Faktisch gemacht / Unangetastet geblieben
+### Zusammengeführt / Gekürzt / Unangetastet geblieben
 ### Auslagerungsreif markiert (nicht verschoben)
 ### Pflegeregel
 ```

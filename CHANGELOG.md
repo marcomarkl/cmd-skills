@@ -2,6 +2,18 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.25.0
+
+Alle zwölf Skills für Claude Opus 5.5 und Claude Fable 5.2 überarbeitet, ohne geänderten Ablauf. Grundlage sind die Prompting-Leitfäden beider Modelle und die Claude-Code-Seiten `best-practices`, `skills`, `tools-reference` und `memory`, am 28. November 2026 im Wortlaut gelesen. Gemessen gegen Claude Code 2.1.331 auf beiden Modellen, vorher und nachher.
+
+- **Kein Skill liegt mehr über der 5.000-Token-Marke**, nach der eine Verdichtung den Rest der Anweisung abschneidet. `project-structure` 9.775 → 4.684, `project-rules` 9.550 → 4.016, `project-settings` 7.330 → 3.969. Ihre späten Ablaufschritte stehen in je einer `references/ablauf.md`; der Schrittindex sagt, diese Datei nach einer Verdichtung erneut zu lesen. Eine Datei je Skill statt einer je Schritt, weil jede Datei außerhalb des Arbeitsverzeichnisses eine eigene Lesefreigabe kostet.
+- **Prompt-Stil für die neuen Modelle.** Fett als Betonung ist aus allen Bodies entfernt, jedes Verbot steht einmal mit Grund, „nie" weist nichts mehr an (Fable 5.2 liest es absolut), Ermahnungen wie „verwirf nicht, um früher fertig zu werden" sind durch das Abbruchkriterium ersetzt. Jeder Skill nennt, womit sein Zug endet; die schreibenden nennen ihre Routineschritte ohne Rückfrage. Die Selbstprüfungs-Schritte von `project-rules` und `project-curate` prüfen nur noch gegen äußere Kriterien (Register, Diff, Maß, Marken).
+- **Zwei neue Befundklassen in `project-audit`:** L für absolute „nie"-Regeln ohne Geltungsbereich, M für stehende Delegationsanweisungen, beide am Wortlaut der Fable-5.2-Seite und der Claude-Code-Best-Practices belegt. Alle 25 zitierten Belege in Befundklassen und Katalogen sind wörtlich gegen ihre Quellseite geprüft; Klasse C trägt den inzwischen geänderten Wortlaut.
+- **`kontextdisziplin.md` bindet das Auslagern an einen Zweck** (Parallelarbeit, ausgabestarkes Rohmaterial, unabhängige Prüfung). Die Claude-Code-Best-Practices führen „Subagenten nutzen, um den Kontext zu schonen" als überholt. Der alte Wortlaut steht in Gruppe K, damit `project-audit` ihn in Projekten findet, die frühere Fassungen gehärtet haben.
+- **`projektprofile.md` deckt alle zehn Kataloge ab**; Ausgabe- und Umfangsdisziplin fehlten seit 0.24.0.
+- **Kleinere Korrekturen:** `plan-review` verweist am Ende auf `/cmd:plan-execute`; `session-resume` nimmt sein Argument über `$ARGUMENTS`; die Reste der Teilung von 0.24.0 in `DESIGN.md`, `token-effizienz.md` und `examples/transcripts.md` sind bereinigt; Zählungen und §-Verweise stimmen wieder.
+- **Gemessen, kein Rückschritt.** Opus 5.5: `project-setup` 0,733 → 1,000, `project-settings` 0,792 → 0,917, `project-rules-kompakt` 0,619 → 0,714. Fable 5.2: `project-setup` 0,733 → 1,000, Rest unverändert. `project-audit`, `project-curate`, `project-rules` auf beiden 1,000. Die plan- und session-Skills haben keinen Eval-Fall; für sie belegen nur `validate` und Headless-Läufe den Eröffnungszug.
+
 ## 0.24.2
 
 Nur Dokumentation und Metadaten, kein Skill und kein Manifest-Verhalten geändert. Anlass war eine Prüfung des Installationswegs gegen die aktuelle Doku und ein isolierter Installationslauf aus GitHub mit Claude Code 2.1.331.

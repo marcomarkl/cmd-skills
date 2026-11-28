@@ -22,10 +22,10 @@ Die übrigen Wege, Aktualisieren, Auto-Update und Installieren ohne SSH-Schlüss
 | `/cmd:project-setup` | Erhebt vier Fakten am Projekt und gibt die geordnete Aufrufliste der fünf Einrichtungs-Skills aus, je Schritt mit Argument, Vorbedingung und Abnahmekriterium. Richtet selbst nichts ein. | **Zuerst**, bevor du die fünf einrichtenden `project-`Skills fährst. |
 | `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon, entdoppelt die Permission-Listen und legt den Zeitanker-Hook. | **Einmal** beim Einrichten eines Projekts, danach bei Bedarf erneut. |
 | `/cmd:project-structure [fokus oder pfad]` | Bringt die Ablage auf einen belegten Kanon, sammelt Streudateien ein und schlägt projekteigene Skills, Subagents und `paths:`-Regeln vor, Subagents entlang eines Delegations-Maßstabs. Verschiebt nur mit Verlagerungs-Register und Verlustnachweis. | Wenn die `CLAUDE.md` zuwächst oder Wissen verstreut liegt. |
-| `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die vier Prompting-Leitfäden — Verifikations-Scaffolding, wiederholte Selbstprüfung, Formatierungsverbote, Denk-Wiedergabe, Narrations-Unterdrückung — und legt die Befunde als Plan zur Entfernung vor. Schreibt an keinen Zielort. | Vor `project-rules`, und der Weg für ein Projekt, das früher schon gehärtet wurde. |
+| `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die Prompting-Leitfäden, in dreizehn belegten Befundklassen (darunter Verifikations-Scaffolding, Formatierungsverbote, Denk-Wiedergabe, absolute „nie“-Regeln und stehende Delegationsanweisungen), und legt die Befunde als Plan zur Entfernung vor. Schreibt an keinen Zielort. | Vor `project-rules`, und der Weg für ein Projekt, das früher schon gehärtet wurde. |
 | `/cmd:project-rules [pfad]` | Härtet eine bestehende `CLAUDE.md`/`AGENTS.md` mit zehn Disziplin-Katalogen. Verdichtet selbst nicht — das ist der Lauf von `project-curate` danach. | Eigenständig, wenn die Projektregeln Pflege brauchen. |
 | `/cmd:project-curate [pfad]` | Kuratiert die fertig gehärtete Datei ohne Bedeutungsverlust: Floskeln und Redundanz raus, Format nach Inhalt, Wichtiges nach oben, auslagerungsreife Blöcke markieren. Schwächt keine Regel und verschiebt nichts. | Direkt nach `project-rules`; verdichten geht erst, wenn aller Inhalt steht. |
-| `/cmd:session-learn [fokus]` | Reflektiert die laufende Session, leitet dauerhafte Learnings ab, legt sie als Plan an und verweist auf `/cmd:plan-review` und `/cmd:plan-execute`, die du selbst aufrufst. | Am **Ende** einer Session. |
+| `/cmd:session-learn [fokus]` | Wertet den Verlauf der laufenden Session aus, leitet dauerhafte Learnings ab, legt sie als Plan an und verweist auf `/cmd:plan-review` und `/cmd:plan-execute`, die du selbst aufrufst. | Am **Ende** einer Session. |
 | `/cmd:session-handoff [fokus]` | Verdichtet den laufenden Arbeitsstand in eine kurze `HANDOFF.md`, damit ein frisches Fenster ohne den bisherigen Verlauf weiterarbeiten kann. | Wenn das **Kontextfenster knapp** wird. |
 | `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei im frischen Fenster auf, prüft ihren Stand gegen das Projekt, legt den nächsten Schritt vor und räumt die Datei nach deiner Bestätigung weg. | **Im neuen Fenster**, direkt nach einem Handoff. |
 
@@ -206,22 +206,33 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 
 ## Für welches Modell das gebaut ist
 
-Das Plugin ist für **Claude Opus 5** optimiert und läuft **mit Einschränkungen auf Fable 5.1 und Fable 5**.
+Das Plugin ist für **Claude Opus 5.5** und **Claude Fable 5.2** ausgelegt. Version 0.25.0 hat alle Skills gegen die Prompting-Leitfäden beider Modelle und die Claude-Code-Best-Practices überarbeitet: Verbote stehen einmal und mit Grund statt mehrfach und fett, „nie" weist nichts mehr an, jeder Skill nennt, womit sein Zug endet, und die schreibenden nennen die Schritte, die keine Rückfrage brauchen.
 
-Der Grund liegt im Abgleich mit den Prompting-Leitfäden, den Version 0.24.0 vorgenommen hat. Die vier Leitfäden widersprechen sich an vier Punkten, und Opus 5 entscheidet sie, weil es der Claude-Code-Default ist. Genau diese vier Punkte sind die Einschränkungen:
+Kein Skill setzt `model` oder `effort` im Frontmatter, jeder Text läuft also auf beiden. Wo die Leitfäden auseinandergehen, ist die Formulierung gewählt, die für beide trägt:
 
-| Punkt | Auf Opus 5 | Auf Fable 5 und 5.1 |
-|---|---|---|
-| Verifikation | Die Kataloge haben Verifikationsanweisungen verloren, weil Opus 5 von selbst verifiziert und solche Anweisungen Über-Verifikation erzeugen | Fable will für lange Läufe ausdrückliche Selbstverifikation. Die fehlt hier; wer lange autonome Läufe fährt, ergänzt sie im Projekt selbst |
-| Fortschrittstext | Eine Kadenz statt eines Verbots, weil Opus 5 von selbst viel narriert | Fable schreibt eher zu wenig. Die Kadenz ist positiv formuliert und trägt deshalb auch dort, dämpft aber nichts, was gedämpft werden müsste |
-| Subagenten | Der Delegations-Maßstab begrenzt, weil Opus 5 bereitwillig delegiert | Fable soll häufig delegieren. Der Maßstab bremst dort, wo der Leitfaden Tempo will |
-| Ausführlichkeit | Längenkalibrierung statt Formatierungsverboten | Fable schreibt dichter. Die Bitte um Kürze kann dort übersteuern |
+| Punkt | Opus 5.5 | Fable 5.2 | Was die Skills tun |
+|---|---|---|---|
+| Verifikation | Verifikationsanweisungen erzeugen Über-Verifikation | ein Prüfer mit frischem Kontext schlägt Selbstkritik bei langen Läufen | keine Selbstprüfungsschritte; Prüfungen nur mit Kriterium von außen (Register, Bilanz, Diff, Testlauf) |
+| Fortschrittstext | reagiert auf eine vorgegebene Kadenz | wird bei langen Läufen leicht still | eine positiv formulierte Kadenz, die auf beiden trägt |
+| Subagenten | trägt parallele Subagenten | delegiert je nach Harness, stehende Delegationszeilen prüfen | Delegation nur mit Zweck: Parallelarbeit, viel Rohmaterial, unabhängige Prüfung |
+| Absolute Regeln | keine eigene Aussage | „never" gilt als absolut | Verbote mit Geltungsbereich und Grund |
 
-Für Sonnet, Haiku und ältere Modelle gibt es **keine Messung**, deshalb auch keine Empfehlung, in keine Richtung. Was sich ohne Messung sagen lässt: Die Läufe sind lang und mehrschrittig, in der Eval-Suite acht bis 26 Turns je Fall, und sie hängen an Instruktionstreue über viele Turns sowie an Registern und Bilanzen als Korrektheitsmechanismus. Wer ein kleineres Modell einsetzt, prüft das am eigenen Fall.
+Was gemessen ist, am 28. November 2026 gegen Claude Code 2.1.331, die sechs messbaren Fälle mit je drei Läufen:
 
-Was gemessen ist: Alle Eval-Läufe dieses Plugins liefen auf Claude Opus 5 gegen Claude Code 2.1.276 und 2.1.277. Kein Skill setzt `model` oder `effort` im Frontmatter, sie laufen mit der Einstellung deiner Session. Die Modellwahl bleibt damit deine Entscheidung und nicht die des Plugins.
+| Fall | Opus 5.5 | Fable 5.2 |
+|---|---:|---:|
+| `project-audit` | 1,000 | 1,000 |
+| `project-curate` | 1,000 | 1,000 |
+| `project-rules` | 1,000 | 1,000 |
+| `project-setup` | 1,000 | 1,000 |
+| `project-settings` | 0,917 | 0,875 |
+| `project-rules-kompakt` | 0,714 | 0,619 |
 
-Ein Teil der Katalogregeln ist auf Opus 5 in Claude Code redundant, weil dessen Systemprompt mehrere Leitfaden-Blöcke bereits nahezu wortgleich trägt. Sie stehen trotzdem in den Katalogen, denn die schreiben in fremde Regeldateien, auch für Werkzeuge ohne diesen Harness. Der Befund samt Vorbehalt steht in [`DESIGN.md`](../DESIGN.md).
+Gegenüber dem Stand 0.24.2 auf denselben Modellen ist kein Fall gesunken. Die beiden Fälle unter 1,000 scheitern an Gradern, die ein `Edit` erwarten, wo das Modell die Datei per `Write` anlegt; das galt schon vorher. Ein Suite-Lauf kostete auf Opus 5.5 rund 8 US-Dollar, auf Fable 5.2 rund 20. Für die plan- und session-Skills hat die Suite keinen Fall; für sie gibt es keine Messung.
+
+Für Sonnet, Haiku und ältere Modelle gibt es **keine Messung**, deshalb auch keine Empfehlung, in keine Richtung. Die Läufe sind lang und mehrschrittig, in der Eval-Suite sechs bis 30 Turns je Fall, und sie hängen an Instruktionstreue über viele Turns sowie an Registern und Bilanzen als Korrektheitsmechanismus. Wer ein kleineres Modell einsetzt, prüft das am eigenen Fall.
+
+Ein Teil der Katalogregeln ist in Claude Code redundant, weil dessen Systemprompt mehrere Leitfaden-Blöcke bereits nahezu wortgleich trägt. Sie stehen trotzdem in den Katalogen, denn die schreiben in fremde Regeldateien, auch für Werkzeuge ohne diesen Harness. Der Befund samt Vorbehalt steht in [`DESIGN.md`](../DESIGN.md).
 
 ## Voraussetzungen für `plan-execute`
 
@@ -237,7 +248,7 @@ Auto mode aktivieren (einmaliges Opt-in):
 
 ## Voraussetzung für die Skills mit `references/`
 
-Acht Skills laden Referenzdateien nach, sobald sie laufen: `plan-execute` (eine, nur bei einer Klassifikator-Blockade), `plan-grill` und `plan-review` (je ein Ausgabebeispiel), `project-rules` (zehn Kataloge und sechs Arbeitsdateien, dazu die zwei Kanon-Dateien von `project-structure`), `project-audit` (zwei), `project-curate` (zwei, dazu situativ die Kataloge von `project-rules`), `project-settings` (eine) und `project-structure` (drei). Diese 27 Dateien liegen im Plugin-Verzeichnis, also außerhalb deines Projekts, im Normalfall unter `~/.claude/plugins/cache/`. **Lesen außerhalb des Arbeitsverzeichnisses braucht eine Freigabe.** Gemessen am 12. September 2026 gegen Claude Code 2.1.269, im Standardmodus, ohne Projekt-Settings: Interaktiv kommt je Datei ein Prompt, headless (`claude -p`) scheitert jeder Zugriff, und der Skill hält an, statt aus dem Gedächtnis zu arbeiten. `project-settings` setzt mit `Read(//**)` genau die Regel, die das deckt; sie wirkt aber erst nach dem Workspace-Trust-Dialog, also nicht im Lauf, der sie gerade schreibt. Rechne beim ersten Lauf im Projekt mit den Prompts, oder nimm sie über den Trust-Dialog vorweg. Im Dev-Loop mit `--plugin-dir` gilt dasselbe; dort hilft `--add-dir` auf das Plugin-Verzeichnis.
+Acht Skills laden Referenzdateien nach, sobald sie laufen: `plan-execute` (eine, nur bei einer Klassifikator-Blockade), `plan-grill` und `plan-review` (je ein Ausgabebeispiel), `project-rules` (zehn Kataloge und sieben Arbeitsdateien, dazu die zwei Kanon-Dateien von `project-structure`), `project-audit` (zwei), `project-curate` (zwei, dazu situativ die Kataloge von `project-rules`), `project-settings` (zwei) und `project-structure` (vier). Diese 30 Dateien liegen im Plugin-Verzeichnis, also außerhalb deines Projekts, im Normalfall unter `~/.claude/plugins/cache/`. **Lesen außerhalb des Arbeitsverzeichnisses braucht eine Freigabe.** Gemessen am 12. September 2026 gegen Claude Code 2.1.269, im Standardmodus, ohne Projekt-Settings: Interaktiv kommt je Datei ein Prompt, headless (`claude -p`) scheitert jeder Zugriff, und der Skill hält an, statt aus dem Gedächtnis zu arbeiten. `project-settings` setzt mit `Read(//**)` genau die Regel, die das deckt; sie wirkt aber erst nach dem Workspace-Trust-Dialog, also nicht im Lauf, der sie gerade schreibt. Rechne beim ersten Lauf im Projekt mit den Prompts, oder nimm sie über den Trust-Dialog vorweg. Im Dev-Loop mit `--plugin-dir` gilt dasselbe; dort hilft `--add-dir` auf das Plugin-Verzeichnis.
 
 ## Wenn dein Projekt schon einmal gehärtet wurde
 
@@ -273,17 +284,17 @@ cmd/
     │   └── references/                     # Befundklassen mit Originalbelegen, Beispiel
     ├── project-curate/
     │   ├── SKILL.md
-    │   └── references/                     # Token-Effizienz-Pass, Beispiel
+    │   └── references/                     # Überarbeitungskatalog, Beispiel
     ├── project-rules/
     │   ├── SKILL.md
-    │   └── references/                     # zehn Disziplin-Kataloge, Registermechanik, Beispiel
+    │   └── references/                     # zehn Disziplin-Kataloge, Registermechanik, Ablauf der Schritte 4–8, Beispiel
     ├── project-settings/
     │   ├── SKILL.md
-    │   └── references/permission-kanon.md  # die zu setzenden Werte samt Belegen
+    │   └── references/                     # Permission-Kanon samt Belegen, Hook-Abnahme und Altlast
     ├── project-setup/SKILL.md
     ├── project-structure/
     │   ├── SKILL.md
-    │   └── references/                     # Ablage-Kanon und Artefakt-Kanon samt Belegen
+    │   └── references/                     # Ablage- und Artefakt-Kanon samt Belegen, Ablauf der Schritte 4, 6–9, Beispiel
     ├── session-handoff/SKILL.md
     ├── session-learn/SKILL.md
     └── session-resume/SKILL.md

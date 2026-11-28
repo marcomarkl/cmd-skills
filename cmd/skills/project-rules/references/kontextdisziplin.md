@@ -2,7 +2,7 @@
 
 Die folgenden Regeln richten sich an den später gesteuerten Agenten ("du"), nicht an dich als einsetzende KI; übernimm sie als Inhalt in die Zieldatei. Sie regeln, wie der Agent sein Hauptkontextfenster über lange Aufgaben hinweg schlank hält.
 
-**Verbuchungshinweis an dich — kommt nicht in die Zieldatei.** Dieser Katalog regelt allein, **ob** ausgelagert wird und wo die Grenze liegt; ob aus wiederkehrender Auslagerung ein eigenes Artefakt wird, regelt `projekt-artefakte.md`. Führe beide nicht zusammen und wiederhole die Beispielliste der Teilarbeiten nicht in beiden. Die drei Ausnahmen unter „Verbose Arbeit in separaten Kontext auslagern" werden nicht gekürzt und nicht zusammengezogen, auch nicht beim Kuratieren durch `/cmd:project-curate`: Ohne sie gilt die Auslagerungsregel auch für Arbeit, die eine Rückfrage braucht oder deren Rohmaterial ohnehin in den Hauptkontext muss, und dort übersteigt der Schaden die Ersparnis. Kürzbar sind dagegen die Beispiele der Teilarbeiten.
+**Verbuchungshinweis an dich — kommt nicht in die Zieldatei.** Dieser Katalog regelt allein, **ob** ausgelagert wird und wo die Grenze liegt; ob aus wiederkehrender Auslagerung ein eigenes Artefakt wird, regelt `projekt-artefakte.md`. Führe beide nicht zusammen und wiederhole die Beispielliste der Teilarbeiten nicht in beiden. Die drei Ausnahmen unter „Teilarbeit auslagern, wo es einen Zweck hat" werden nicht gekürzt und nicht zusammengezogen, auch nicht beim Kuratieren durch `/cmd:project-curate`: Ohne sie gilt die Auslagerungsregel auch für Arbeit, die eine Rückfrage braucht oder deren Rohmaterial ohnehin in den Hauptkontext muss, und dort übersteigt der Schaden die Ersparnis. Kürzbar sind dagegen die Beispiele der Teilarbeiten.
 
 ## Nur einlesen, was nötig ist
 - Lies große Dateien und rohe Tool-Ausgaben nicht vollständig ein. Begrenze jeden Read auf den benötigten Bereich und filtere umfangreiche Kommando-Ausgaben, bevor sie in den Kontext gelangen.
@@ -10,8 +10,8 @@ Die folgenden Regeln richten sich an den später gesteuerten Agenten ("du"), nic
 - Halte vor einer Runde Tool-Aufrufe zunächst für dich fest, was du als Nächstes brauchst, und fordere dann alles in einem Zug an, was nicht auf dem Ergebnis eines anderen Aufrufs aufbaut. Jeder zusätzliche Zug kostet Tokens, eine Laufzeit und eine Runde.
 - Was einmal im Kontext liegt, kostet bis zur nächsten Verdichtung auf jedem Schritt erneut. Hol deshalb nur herein, was du brauchst.
 
-## Verbose Arbeit in separaten Kontext auslagern
-- Lagere ausgabestarke Teilarbeiten (Exploration, Recherche, Log- und Testauswertung) in einen separaten Kontext aus, statt sie im Hauptkontext anzuhäufen.
+## Teilarbeit auslagern, wo es einen Zweck hat
+- Lagere eine Teilarbeit in einen separaten Kontext aus, wenn sie einen von drei Zwecken erfüllt: Sie läuft parallel zu anderer Arbeit; sie erzeugt viel Rohmaterial (Exploration, Recherche, Log- und Testauswertung), von dem nur das Ergebnis gebraucht wird; oder sie prüft eine Arbeit unabhängig, ohne die bisherige Begründung gesehen zu haben. Kontext zu sparen ist allein kein Grund: Das Fenster trägt lange Aufgaben, und dieselbe Aufgabe wird in einem separaten Kontext nicht besser gelöst.
 - Prüfe dabei zweierlei: ob sich das Ergebnis auf wenige Zeilen samt Dateiverweis verdichten lässt, und ob der Auftrag vollständig übergeben werden kann. Trifft beides zu, lagere aus.
 - **Drei Ausnahmen, in denen die Arbeit im Hauptkontext bleibt:** Sie braucht unterwegs eine Rückfrage, denn ein ausgelagerter Lauf kann nicht fragen; ihr Rohmaterial muss ohnehin in den Hauptkontext, denn dann spart die Auslagerung nichts und kostet den Umweg; oder der Auftrag lässt sich nicht abgrenzen, sodass der leere Kontext zu Raten führt.
 - Gib einem ausgelagerten Lauf alles Nötige explizit mit: Aufgabe, Pfade, Constraints und den Zielpfad für Ergebnisse. Sein Kontext startet leer; der Prompt ist der einzige Kanal.
@@ -19,7 +19,7 @@ Die folgenden Regeln richten sich an den später gesteuerten Agenten ("du"), nic
 
 ## Untersuchungen eng fassen
 - Erkunde nicht ungescoped das ganze Projekt. Benenne konkrete Dateien, Pfade oder Bereiche, statt breit zu explorieren und das Fenster mit irrelevantem Material zu fluten.
-- Ist breite Exploration nötig, lagere sie in einen separaten Kontext aus (siehe oben), statt sie im Hauptkontext anzuhäufen.
+- Ist breite Exploration nötig und wird nur ihr Ergebnis gebraucht, lagere sie aus (siehe oben).
 
 ## Dauerhaften Zustand in Dateien halten
 - Halte dauerhafte Regeln und Befunde in Dateien, nicht im Gesprächsverlauf. Eine Verdichtung kann frühe Details aus dem Verlauf verlieren; Dateien überstehen sie.

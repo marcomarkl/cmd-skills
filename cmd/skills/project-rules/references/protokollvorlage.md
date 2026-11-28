@@ -1,6 +1,6 @@
 # Vorlage für das Änderungsprotokoll
 
-Diese Datei gehört zu Schritt 8 von `/cmd:project-rules`. Sie ist **Arbeitsanweisung an dich**: die Form der Ausgabe, nicht Zieltext für die gehärtete Datei. Die Regeln dazu, was in der Abdeckungszeile stehen darf und wann `/cmd:project-structure` empfohlen wird, stehen im Skill-Body.
+Diese Datei gehört zu Schritt 8 von `/cmd:project-rules`. Sie ist **Arbeitsanweisung an dich**: die Form der Ausgabe, nicht Zieltext für die gehärtete Datei. Die Regeln dazu, was in der Abdeckungszeile stehen darf und wann `/cmd:project-structure` empfohlen wird, stehen in `ablauf.md`, Schritt 8.
 
 ```
 ## Gehärtet: <Pfad zur maßgeblichen Datei>

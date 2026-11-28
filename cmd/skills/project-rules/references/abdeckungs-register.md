@@ -1,6 +1,6 @@
 # Abdeckungs-Register — Kategorien und Leitplanken
 
-Diese Datei gehört zu Schritt 4 von `/cmd:project-rules` und wird dort gelesen. Sie ist **Arbeitsanweisung an dich** als einsetzende KI, kein Zieltext: Nichts hieraus wird in die gehärtete Datei kopiert. Die Ladeanweisungen für die Kataloge und die beiden Kanon-Dateien stehen im Skill-Body, nicht hier — diese Datei lädt selbst keine weitere.
+Diese Datei gehört zu Schritt 4 von `/cmd:project-rules` und wird dort gelesen. Sie ist **Arbeitsanweisung an dich** als einsetzende KI, kein Zieltext: Nichts hieraus wird in die gehärtete Datei kopiert. Die Ladeanweisungen für die Kataloge und die beiden Kanon-Dateien stehen in `ablauf.md`, Schritt 4, nicht hier — diese Datei lädt selbst keine weitere.
 
 ## Die fünf Kategorien
 
