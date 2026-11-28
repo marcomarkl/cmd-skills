@@ -29,7 +29,7 @@ Alle dreizehn Skills sind `disable-model-invocation: true` — nur manuell aufru
 
 ### plan-goal
 
-Setzt einen reviewten Plan statt `plan-execute` unter einem `/goal` um. Frontmatter wie `plan-execute`: `disable-model-invocation: true`, `argument-hint`, kein `allowed-tools`. Body 4.232 Tokens, `references/ablauf.md` und `references/beispiel.md` zusammen 4.029 (Stand 0.28.0, gemessen wie in „Gemessene Größe je Skill“).
+Setzt einen reviewten Plan statt `plan-execute` unter einem `/goal` um. Frontmatter wie `plan-execute`: `disable-model-invocation: true`, `argument-hint`, kein `allowed-tools`. Body 4.341 Tokens, `references/ablauf.md` und `references/beispiel.md` zusammen 4.060 (Stand 0.28.0, gemessen wie in „Gemessene Größe je Skill“).
 
 **Was `/goal` ist und warum das den Skill formt** (erhoben am 28. November 2026, Claude Code 2.1.331, Doku `goal.md` und Programmtext). `/goal <Bedingung>` ist ein sitzungsbezogener, prompt-basierter Stop-Hook: Nach jedem Zug urteilt ein getrennter Evaluator (das small fast model), ob die Bedingung erfüllt ist, und schickt Claude sonst zurück an die Arbeit. Der Evaluator führt keine Befehle aus und liest keine Dateien; er urteilt allein über den Verlauf, die Best Practices führen ihn deshalb als nicht deterministischen Prüfer. Eine Bedingung darf bis 4.000 Zeichen lang sein, ein Budgetfeld gibt es nicht. Daneben gibt es nachladbare Werkzeuge, mit denen das Modell ein Goal selbst vorschlägt (SetGoal, Alias ProposeGoal, mit Freigabedialog und höchstens 500 Zeichen), liest (GetGoal) und pausiert (PauseGoal). Sie stehen nicht in der Doku, nur im Programmtext, sind auf interaktive lokale Sitzungen beschränkt und hängen an einem Feature-Schalter, der standardmäßig aus ist, sowie an einer internen Einstellung. Gemeldete Issues zeigen Schleifen, wenn der letzte Schritt einen Login, eine Freigabe oder eine vom Klassifikator verweigerte Aktion braucht.
 
@@ -51,7 +51,9 @@ E7 und E8 waren Defaults des Interviews: Zielmodus Auto mode ohne Pflicht, Bedin
 
 **Was unverändert bleibt, und warum.** `plan-execute`, `plan-review`, `plan-grill`, `project-setup`, `project-audit`, `session-handoff` und `session-resume` nennen weiter nur `plan-execute`. Die Alternative steht in der Doku (Pipeline und Referenz in `cmd/README.md`). `session-resume` schlägt nach einem Handoff `/cmd:plan-execute` vor; das trägt, weil die Fortschrittsdatei kompatibel ist und ein Goal die Sitzung ohnehin nicht überlebt. `project-setup` und `project-audit` verweisen weiter auf `plan-execute`, damit sich keiner der zwanzig kopierten Fakten ändert.
 
-**Messung.** Headless (`claude -p`, Plan-Modus über zwei Züge) am 28. November 2026: ohne Plan Verweis auf `plan-grill`; ein Plan mit nur subjektiven Kriterien wird mit Grund abgelehnt; ein geeigneter Plan mit vier Schritten bekommt eine Bedingung von 398 Zeichen mit N = 12, Blockadeklausel und Endprüfer. Headless gibt es weder SetGoal noch `ExitPlanMode`; der Skill endet dann nach der Bedingung. Die Läufe mit einem echten Goal stehen noch aus (Abnahme im Terminal).
+**Messung.** Headless (`claude -p`, Plan-Modus über zwei Züge) am 28. November 2026: ohne Plan Verweis auf `plan-grill`; ein Plan mit nur subjektiven Kriterien wird mit Grund abgelehnt; ein geeigneter Plan mit vier Schritten bekommt eine Bedingung von 398 Zeichen mit N = 12, Blockadeklausel und Endprüfer. Headless gibt es weder SetGoal noch `ExitPlanMode`; der Skill endet dann nach der Bedingung.
+
+**Abnahme mit echtem Goal**, am selben Tag headless in drei Zügen derselben Sitzung (Plan schreiben, `/cmd:plan-goal`, dann die ausgegebene Bedingung im Auto mode als `/goal`; laut Doku läuft `/goal` headless bis zum Ende). Ein Plan mit drei Dateischritten und einem Push wurde vor dem Push zugeschnitten, umgesetzt, vom Endprüfer bestätigt und über das Kriterium beendet, ohne Push, für knapp 1 US-Dollar im Goal-Lauf. Ein Plan, dessen Prüfskript eine Anmeldung verlangt, wurde schon beim Zuschnitt erkannt, auch als das Skript base64-kodiert war; der Skill riet ab, statt die Prüfung zu umgehen. Mit einem von Hand über alle Schritte gesetzten Goal hielt er beim Login mit benanntem Blocker an. **Daraus entstand eine Korrektur:** Solange die Meldung sagte, die Klausel greife „statt des Kriteriums“ und der Lauf sei „kein Erfolg“, wertete der Evaluator die Blockadeklausel zweimal als nicht erfüllt und schickte zurück. Seit der Bericht das erfüllte Glied ausdrücklich als erfüllt nennt und davon getrennt sagt, ob der Plan fertig ist, endete das Goal ohne Rücksendung. Der SetGoal-Weg (Freigabedialog, Ablehnung, PauseGoal) ist nicht abgenommen, weil das Werkzeug nur interaktiv verfügbar ist.
 
 ### plan-grill
 
@@ -377,7 +379,7 @@ Diese Tabelle misst die **statische** Last, also jene 5 Prozent. Die Werte sind 
 |---|---:|---:|---|---|---|---|
 | `project-structure` | 4.685 | 15.956 | nein | ja | 4 Dateien | ja |
 | `project-setup` | 4.204 | — | nein | nein | keiner | nein |
-| `plan-goal` | 4.232 | 4.029 | nein | nein | 2 Dateien | ja |
+| `plan-goal` | 4.341 | 4.060 | nein | nein | 2 Dateien | ja |
 | `project-rules` | 4.021 | 33.103 | nein | nein | bis 17 Dateien | ja |
 | `project-curate` | 3.982 | 4.049 | nein | nein | 2 Dateien, dazu situativ die Kataloge | ja |
 | `plan-execute` | 3.949 | 505 | nein | nein | 1 Datei, nur bei Blockade | ja |

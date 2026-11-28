@@ -64,7 +64,7 @@ Blocker sind: Login oder Zugang, eine Freigabe, ein substanzieller Fund außerha
 
 Nach dem letzten Goal-Schritt startest du den Endprüfer im Vordergrund, Auftrag nach `references/ablauf.md`, höchstens zwei Prüfrunden. Im letzten Zug führst du alle Prüfbefehle erneut aus, zeigst die Fortschrittsdatei per `cat` und zitierst den Bericht des Prüfers; danach folgt der Abschlussbericht nach `references/ablauf.md`. Erreicht der Lauf Zug N, steht der Abschlussbericht im selben Zug.
 
-Der Bericht sagt zusätzlich, über welches Glied die Bedingung nach deiner Prüfung erfüllt sein sollte: Kriterium, Turn-Klausel oder Blockadeklausel; Erfolg ist nur das Kriterium. Er nennt die offenen Handgriffe und die `manuell`-Kriterien zur Abnahme. Kommt danach ein weiterer Goal-Zug, belegst du nur die fehlende Teilbedingung und erweiterst nichts.
+Der Bericht nennt das Glied, über das die Bedingung erfüllt ist, ausdrücklich als erfüllt, etwa „Die Blockadeklausel der Bedingung ist erfüllt“, und sagt getrennt davon, ob der Plan fertig ist; fertig ist er nur über das Kriterium. Schreib nicht, die Bedingung sei nicht erfüllt oder der Lauf kein Erfolg, wenn eine Klausel greift: Der Evaluator liest den Satz und schickt dich sonst zurück. Er nennt die offenen Handgriffe und die `manuell`-Kriterien zur Abnahme. Kommt danach ein weiterer Goal-Zug, belegst du nur die fehlende Teilbedingung und erweiterst nichts.
 
 Wie ein vollständiger Ablauf aussieht, zeigt `references/beispiel.md`; lies es, bevor du die Bedingung zeigst.
 

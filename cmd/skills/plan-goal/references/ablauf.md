@@ -35,7 +35,7 @@ Als Chat-Notiz, das Ergebnis im ersten Satz:
 - Blocker und wo du angehalten hast;
 - substanzielle Funde außerhalb des Plans;
 - das Ergebnis der Endprüfung;
-- über welches Glied die Bedingung erfüllt sein sollte, wobei nur das Kriterium Erfolg ist;
+- das Glied, über das die Bedingung erfüllt ist, ausdrücklich als erfüllt benannt, und getrennt davon, ob der Plan fertig ist (nur über das Kriterium);
 - den Goal-Status nach dem Abschnitt oben;
 - die offenen Handgriffe des Nutzers und die `manuell`-Kriterien zur Abnahme;
 - den Pfad der Fortschrittsdatei mit dem Angebot, sie zu löschen;
