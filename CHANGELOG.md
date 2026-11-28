@@ -2,6 +2,16 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.27.0
+
+Die project- und session-Gruppe gegen die eingebauten Befehle von Claude Code geprüft und zwei session-Skills weiterentwickelt.
+
+- **Alle project-Skills bleiben eigenständig.** `/doctor prompt-audit` wurde gegen `project-audit` gemessen (je drei Läufe auf Opus 5.5 und Fable 5.2, dieselben Grader): 0,889 bis 1,000 gegen 1,000 in allen Läufen; in fünf von sechs Läufen strich er Narrations-Unterdrückung ersatzlos, wo der Skill eine Kadenz setzt. `/init`, `/fewer-permission-prompts` und `/update-config` erfüllen die Garantien von `project-rules` und `project-settings` schon vom Aufbau her nicht. Begründung und Zahlen stehen in `DESIGN.md` unter „Eingebaute Befehle gegen die project-Skills". Die README verweist ergänzend auf `/doctor prompt-audit` für nutzerweite und Plugin-Dateien.
+- **`session-learn` routet nach der billigsten dauerhaften Form:** erst ein Test- oder Lint-Check, dann ein Hook oder eine Permission-Regel (nur als freigabepflichtiger Vorschlag), dann Skript oder Skill, dann `paths:`-Regel oder `references/`, zuletzt die Regeldatei.
+- **`session-learn aufräumen`** schlägt zusätzlich vor, Regeln zu streichen oder enger zu fassen, denen der Verlauf der Session widersprochen hat.
+- **`session-resume`** nimmt als Vorgabe des Nutzers nur, was die Übergabedatei ihm ausdrücklich zuschreibt; alles andere benennt es als Sicht der schreibenden Session.
+- **Keine Eval-Messung der session-Skills**, die Suite hat für sie keinen Fall.
+
 ## 0.26.0
 
 Die plan-Kette weiterentwickelt, mit Übernahmen aus Matt Pococks `grilling` und angepasst an die Claude-Code-Best-Practices, die Subagenten nur noch für Parallelarbeit, ausgabestarkes Rohmaterial und unabhängige Prüfung empfehlen.

@@ -214,11 +214,12 @@ Ein zweiter Lauf ohne zwischenzeitliche Änderung meldet, dass nichts zu tun war
 
 ```
 Learnings:
-  L1  <Learning>  → Ziel: Projekt-CLAUDE.md            Beleg: <woran es sich zeigte>  Nutzen: <künftig>
-  L2  <Learning>  → Ziel: cmd/skills/<x>/references/…  …
-  L3  <Learning>  → Ziel: Repo-Edit                    …
+  L1  <Learning>  → Ziel: Test/Lint-Check <Datei>       Beleg: <woran es sich zeigte>  Nutzen: <künftig>
+  L2  <Learning>  → Ziel: Hook (Vorschlag, freigabepflichtig)  …
+  L3  <Learning>  → Ziel: Projekt-CLAUDE.md, weil keine billigere Form trägt  …
 Verworfen: <Kandidat> — <Grund>
 ```
+Mit `aufräumen` kommen Streichvorschläge dazu: `A1  <Regel, Datei:Zeile>  → streichen | enger fassen  Beleg: <Widerspruch im Verlauf>`.
 Dann das Angebot, den Plan über `plan-review` zu härten und `plan-execute` anzuwenden. Übersteht kein Kandidat den Filter: Hinweis „keine dauerhaften Learnings", kein Plan.
 
 **Keine Rückfrage vor dem Plan.** Schlussnotiz und geschriebener Plan kommen im selben Zug — die Learnings werden nicht vorab zur Bestätigung vorgelegt. Die einzige Zustimmung ist der Wechsel in den Plan-Modus, und die entfällt, wenn er schon aktiv ist oder wenn kein Learning den Filter übersteht. Zurückgenommen wird am Plan: „nimm L2 zurück".

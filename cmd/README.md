@@ -25,7 +25,7 @@ Die übrigen Wege, Aktualisieren, Auto-Update und Installieren ohne SSH-Schlüss
 | `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die Prompting-Leitfäden, in dreizehn belegten Befundklassen (darunter Verifikations-Scaffolding, Formatierungsverbote, Denk-Wiedergabe, absolute „nie“-Regeln und stehende Delegationsanweisungen), und legt die Befunde als Plan zur Entfernung vor. Schreibt an keinen Zielort. | Vor `project-rules`, und der Weg für ein Projekt, das früher schon gehärtet wurde. |
 | `/cmd:project-rules [pfad]` | Härtet eine bestehende `CLAUDE.md`/`AGENTS.md` mit zehn Disziplin-Katalogen. Verdichtet selbst nicht — das ist der Lauf von `project-curate` danach. | Eigenständig, wenn die Projektregeln Pflege brauchen. |
 | `/cmd:project-curate [pfad]` | Kuratiert die fertig gehärtete Datei ohne Bedeutungsverlust: Floskeln und Redundanz raus, Format nach Inhalt, Wichtiges nach oben, auslagerungsreife Blöcke markieren. Schwächt keine Regel und verschiebt nichts. | Direkt nach `project-rules`; verdichten geht erst, wenn aller Inhalt steht. |
-| `/cmd:session-learn [fokus]` | Wertet den Verlauf der laufenden Session aus, leitet dauerhafte Learnings ab, legt sie als Plan an und verweist auf `/cmd:plan-review` und `/cmd:plan-execute`, die du selbst aufrufst. | Am **Ende** einer Session. |
+| `/cmd:session-learn [fokus oder aufräumen]` | Wertet den Verlauf der laufenden Session aus, leitet dauerhafte Learnings ab, routet jedes an die billigste dauerhafte Form (Check vor Hook vor Skill vor Regel vor `CLAUDE.md`-Zeile), legt sie als Plan an und verweist auf `/cmd:plan-review` und `/cmd:plan-execute`, die du selbst aufrufst. | Am **Ende** einer Session. |
 | `/cmd:session-handoff [fokus]` | Verdichtet den laufenden Arbeitsstand in eine kurze `HANDOFF.md`, damit ein frisches Fenster ohne den bisherigen Verlauf weiterarbeiten kann. | Wenn das **Kontextfenster knapp** wird. |
 | `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei im frischen Fenster auf, prüft ihren Stand gegen das Projekt, legt den nächsten Schritt vor und räumt die Datei nach deiner Bestätigung weg. | **Im neuen Fenster**, direkt nach einem Handoff. |
 
@@ -176,12 +176,12 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 
 ### /cmd:session-learn
 
-- Aufruf: `/cmd:session-learn` · `/cmd:session-learn nur die Fehlgriffe`
-- Argument: ein Fokus für die Retrospektive. Leer wertet er die ganze Session aus.
+- Aufruf: `/cmd:session-learn` · `/cmd:session-learn nur die Fehlgriffe` · `/cmd:session-learn aufräumen`
+- Argument: ein Fokus für die Retrospektive, oder `aufräumen`: Dann schlägt der Plan zusätzlich vor, Regeln zu streichen oder enger zu fassen, denen der Verlauf dieser Session widersprochen hat. Leer wertet er die ganze Session aus.
 - Vorbedingung: eine Session mit Verlauf. Schließe laufende Aufgaben vorher ab, denn der Skill belegt die Plandatei.
 - Fasst an: nichts an den Zielorten. Geschrieben wird allein der Plan.
 - Freigabe: eine, der Wechsel in den Plan-Modus. Die Learnings bestätigst du nicht vorab; zurückgenommen wird am Plan über die Kennung je Learning.
-- Ergebnis: ein Plan mit Ziel-Ort, Beleg und Maßnahme je Learning, dazu eine Schlussnotiz mit den verworfenen Kandidaten. Angewendet wird er über `plan-review` und `plan-execute`.
+- Ergebnis: ein Plan mit Ziel-Ort, Beleg und Maßnahme je Learning, dazu eine Schlussnotiz mit den verworfenen Kandidaten. Der Ziel-Ort folgt der billigsten dauerhaften Form: erst ein Test- oder Lint-Check, dann ein Hook oder eine Permission-Regel (nur als freigabepflichtiger Vorschlag), dann Skript oder Skill, dann `paths:`-Regel oder `references/`, zuletzt die Regeldatei. Angewendet wird er über `plan-review` und `plan-execute`.
 - Randfälle: Übersteht kein Kandidat den Filter, erzeugt er keinen Plan. Gibt es im Projekt noch keinen Ort für solches Wissen, schlägt er einen vor, statt auf ein user-globales Ziel auszuweichen. Ein Learning ohne Projektbezug vermerkt er als außerhalb des Scopes.
 
 ### /cmd:session-handoff
@@ -256,7 +256,7 @@ Acht Skills laden Referenzdateien nach, sobald sie laufen: `plan-execute` (eine,
 
 Zwei Dinge holt ein neuer `project-rules`-Lauf **nicht** nach. Beide sind erwartetes Verhalten, kein Fehler:
 
-- **Was ein früherer Lauf geschrieben hat, bleibt stehen.** Die Best-of-Regel verbucht Vorhandenes als `bereits vorhanden` und schwächt es nie — das schützt deine eigenen Regeln, hält aber auch Text fest, den die Prompting-Leitfäden inzwischen zum Entfernen empfehlen. Frühere Fassungen dieses Plugins haben unter anderem einen Abschnitt `## Vor "fertig" verifizieren`, eine Teilaufgaben-Verifikation und den Satz „Verfeinere das Verständnis, bis kein Raum für Fehldeutung bleibt“ in fremde Regeldateien geschrieben. Dafür ist **`/cmd:project-audit`** da: Es findet diese Stellen im Wortlaut, prüft jede gegen den Beleg und legt sie als Plan zur Entfernung vor. Ein Lauf lohnt sich auch dann, wenn die Datei sonst in Ordnung wirkt.
+- **Was ein früherer Lauf geschrieben hat, bleibt stehen.** Die Best-of-Regel verbucht Vorhandenes als `bereits vorhanden` und schwächt es nie — das schützt deine eigenen Regeln, hält aber auch Text fest, den die Prompting-Leitfäden inzwischen zum Entfernen empfehlen. Frühere Fassungen dieses Plugins haben unter anderem einen Abschnitt `## Vor "fertig" verifizieren`, eine Teilaufgaben-Verifikation und den Satz „Verfeinere das Verständnis, bis kein Raum für Fehldeutung bleibt“ in fremde Regeldateien geschrieben. Dafür ist **`/cmd:project-audit`** da: Es findet diese Stellen im Wortlaut, prüft jede gegen den Beleg und legt sie als Plan zur Entfernung vor. Ein Lauf lohnt sich auch dann, wenn die Datei sonst in Ordnung wirkt. Ergänzend prüft der eingebaute Befehl `/doctor prompt-audit` (ab Claude Code 2.1.283) auch die nutzerweiten und Plugin-Dateien, die `project-audit` bewusst auslässt; er liefert einen Bericht mit Diffs statt eines Plans. Ersetzen kann er den Skill nicht: In einer Messung vom 28. November 2026 schlug er in fünf von sechs Läufen vor, Narrations-Unterdrückung ersatzlos zu streichen, wo `project-audit` eine Kadenz an ihre Stelle setzt.
 - **Eine deutsche Paraphrase wird nicht durch das englische Original ersetzt.** Steht in deiner Datei eine eigene Fassung einer Regel, die die Kataloge heute als unübersetzten Originalblock führen, lässt `project-rules` sie stehen. Der Grund ist derselbe: Vorhandenes wird nicht überschrieben. Willst du den gemessenen Wortlaut, entfernst du die Paraphrase selbst und lässt den Lauf die Lücke füllen.
 
 ## Ein Skill je Session, besonders in der `project-`Kette

@@ -65,7 +65,7 @@ Alle werden mit dem Namespace-Präfix aufgerufen und laden **nur auf deinen Aufr
 | `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die Prompting-Leitfäden und legt veraltetes Über-Prompting als Plan zur Entfernung vor | vor `project-rules`, und für jedes Projekt, das früher schon gehärtet wurde |
 | `/cmd:project-rules [pfad]` | Härtet eine `CLAUDE.md`/`AGENTS.md` mit zehn Disziplin-Katalogen | eigenständig, wenn die Projektregeln Pflege brauchen |
 | `/cmd:project-curate [pfad]` | Kuratiert die gehärtete Datei ohne Bedeutungsverlust: Floskeln und Redundanz raus, Format nach Inhalt, auslagerungsreife Blöcke markiert | direkt nach `project-rules` |
-| `/cmd:session-learn [fokus]` | Wertet die Session aus und macht Learnings zu einem Plan | am Sessionende |
+| `/cmd:session-learn [fokus oder aufräumen]` | Wertet die Session aus und macht Learnings zu einem Plan, bevorzugt als Check statt Regelzeile | am Sessionende |
 | `/cmd:session-handoff [fokus]` | Verdichtet den Arbeitsstand in eine kurze `HANDOFF.md` fürs nächste Fenster | wenn der Kontext knapp wird |
 | `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei auf, prüft sie gegen den Projektstand und räumt sie nach Bestätigung weg | im neuen Fenster danach |
 
