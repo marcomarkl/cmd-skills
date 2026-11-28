@@ -2,7 +2,13 @@
 
 Zwölf Skills in drei Familien: Planen (klären, reviewen, umsetzen), Projekt einrichten (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und Session (lernen, übergeben, wiederaufnehmen). Der Plugin-Name `cmd` (aus `.claude-plugin/plugin.json`) bildet den Namespace, deshalb beginnt jeder Aufruf mit `/cmd:`.
 
-Installation und Überblick stehen im [Root-README](../README.md); die Entwurfsnotizen (Stellschrauben, verworfene Ansätze) in [`DESIGN.md`](../DESIGN.md).
+Installieren in einem Schritt, ab Claude Code 2.1.292:
+
+```bash
+claude plugin install cmd --marketplace marcomarkl/cmd-skills
+```
+
+Die übrigen Wege, Aktualisieren, Auto-Update und Installieren ohne SSH-Schlüssel stehen im [Root-README](../README.md); die Entwurfsnotizen (Stellschrauben, verworfene Ansätze) in [`DESIGN.md`](../DESIGN.md).
 
 > Die Skills sind **deutschsprachige Prompts** — sie steuern Claude auf Deutsch.
 

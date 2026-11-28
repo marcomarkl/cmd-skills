@@ -1,6 +1,6 @@
 ---
 name: marketplace-verwaltung
-description: Lokaler Maintainer-Pfad für den Marketplace marco-markl und das Plugin cmd — installieren, aktualisieren, deaktivieren, deinstallieren, neu registrieren. Nutze diesen Skill, wenn im Repo plugin-cmd-skills eine Marketplace- oder Plugin-Registrierung angefasst werden soll, wenn `claude plugin list` einen `cache-miss` meldet oder wenn ein Marketplace-Pfad nach Verschieben oder Umbenennen des Repo-Ordners tot ist.
+description: Lokaler Maintainer-Pfad für den Marketplace marco-markl und das Plugin cmd — installieren, aktualisieren, deaktivieren, deinstallieren, neu registrieren. Nutze diesen Skill, wenn im Repo cmd-skills eine Marketplace- oder Plugin-Registrierung angefasst werden soll, wenn `claude plugin list` einen `cache-miss` meldet oder wenn ein Marketplace-Pfad nach Verschieben oder Umbenennen des Repo-Ordners tot ist.
 ---
 
 # Marketplace und Plugin verwalten (lokaler Maintainer-Pfad)
@@ -9,7 +9,7 @@ Der **öffentliche** Installationsweg (für Fremde, über GitHub) steht im [Root
 
 ## Repo-Änderung ausrollen: drei Schritte
 
-**`marketplace update` allein genügt nicht.** Es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an — eine neue Session lud danach messbar weiterhin die alte. Und weil `marco-markl` als **GitHub-Source** registriert ist (`known_marketplaces.json`: `{"source": "github", "repo": "marcomarkl/plugin-cmd-skills"}`), liest der Befehl vom Remote, nicht aus dem Arbeitsverzeichnis: ohne Push passiert gar nichts.
+**`marketplace update` allein genügt nicht.** Es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an — eine neue Session lud danach messbar weiterhin die alte. Und weil `marco-markl` als **GitHub-Source** registriert ist (`known_marketplaces.json`: `{"source": "github", "repo": "marcomarkl/cmd-skills"}`), liest der Befehl vom Remote, nicht aus dem Arbeitsverzeichnis: ohne Push passiert gar nichts.
 
 ```
 git push
@@ -47,7 +47,7 @@ claude plugin install cmd@marco-markl        # stellt enabledPlugins wieder her
 
 ```
 claude plugin marketplace add /absoluter/pfad/zum/repo   # nur für source: directory. Absoluter Pfad; ein relativer bindet an das Arbeitsverzeichnis; optional --scope user|project|local
-claude plugin marketplace add marcomarkl/plugin-cmd-skills   # GitHub-Source, so ist marco-markl aktuell registriert
+claude plugin marketplace add marcomarkl/cmd-skills   # GitHub-Source, so ist marco-markl aktuell registriert
 claude plugin install   cmd@marco-markl
 claude plugin marketplace update marco-markl   # Marketplace holen, neue Version in den Cache — hebt die installierte Version NICHT an
 claude plugin update    cmd@marco-markl     # hebt die installierte Version an; danach Neustart bzw. /reload-plugins

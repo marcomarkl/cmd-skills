@@ -2,6 +2,17 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.24.2
+
+Nur Dokumentation und Metadaten, kein Skill und kein Manifest-Verhalten geändert. Anlass war eine Prüfung des Installationswegs gegen die aktuelle Doku und ein isolierter Installationslauf aus GitHub mit Claude Code 2.1.331.
+
+- **Das Repository heißt jetzt `cmd-skills`**, vorher `plugin-cmd-skills`. Nachgezogen sind `homepage` und `repository` in beiden Manifesten sowie alle Installationsbefehle in den READMEs. Plugin-Name `cmd`, Namespace `/cmd:` und Marketplace-Name `marco-markl` bleiben, deshalb braucht es keinen `renames`-Eintrag. GitHub leitet den alten Namen per SSH und HTTPS weiter. Wer mit `marcomarkl/plugin-cmd-skills` registriert hat, bekommt weiter Updates und kann mit `claude plugin marketplace remove marco-markl` und `claude plugin marketplace add marcomarkl/cmd-skills` auf den neuen Namen umziehen. Weil `remove` die Plugins des Marketplace mit entfernt, folgt danach erneut `claude plugin install cmd@marco-markl`.
+
+- **Das Root-README sagt, dass nichts von selbst aktualisiert wird.** Für Marketplaces von Dritten ist das Auto-Update standardmäßig aus. Der Abschnitt nennt den Schalter in `/plugin` unter *Marketplaces* und dass neue Fassungen nur mit einer neuen Versionsnummer ankommen.
+- **Installieren ohne SSH-Schlüssel für GitHub.** Die Kurzform `owner/repo` klont per SSH, sobald `ssh -T git@github.com` gelingt. `/plugin install` in der Session und das Aktualisieren fallen laut Doku nicht auf HTTPS zurück. Die README nennt dafür `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`. Geprüft ist, dass der Klon mit gesetzter Variable über HTTPS läuft und die Installation gelingt.
+- **Installation in einem Schritt** mit `claude plugin install cmd --marketplace marcomarkl/cmd-skills` (Shell ab 2.1.292, Session ab 2.1.275). Sie steht in beiden READMEs; `claude plugin validate ./cmd` hatte die fehlende Installationszeile in `cmd/README.md` angemahnt.
+- **Die Versionsnummer steigt wie bei 0.24.1 nur, damit der Plugin-Cache die geänderte `cmd/README.md` bekommt.**
+
 ## 0.24.1
 
 Nur Dokumentation, kein Skill und kein Manifest-Verhalten geändert. Anlass war der Befund, dass beide READMEs die Befehle nicht mehr korrekt wiedergaben: Keine Tabelle führte das Argument, obwohl zehn der zwölf Skills eines nehmen.

@@ -1,4 +1,4 @@
-# plugin-cmd-skills
+# cmd-skills
 
 Ein Claude-Code-Plugin mit zwölf Skills in drei Familien: **Planen** (klären, reviewen, umsetzen), **Projekt einrichten** (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und **Session** (lernen, übergeben, wiederaufnehmen), plus dem Marketplace, über den es sich installieren lässt.
 
@@ -11,15 +11,27 @@ Das ist ein **persönliches Toolkit, öffentlich geteilt**: gebaut für meine ei
 ## Installation
 
 ```bash
-claude plugin marketplace add marcomarkl/plugin-cmd-skills
+claude plugin marketplace add marcomarkl/cmd-skills
 claude plugin install cmd@marco-markl
 ```
 
 Oder in einer laufenden Session:
 
 ```
-/plugin marketplace add marcomarkl/plugin-cmd-skills
+/plugin marketplace add marcomarkl/cmd-skills
 /plugin install cmd@marco-markl
+```
+
+Ab Claude Code 2.1.292 geht es auch in einem Schritt, der Marketplace wird dabei mit angelegt (in der Session ab 2.1.275 als `/plugin install cmd --marketplace marcomarkl/cmd-skills`):
+
+```bash
+claude plugin install cmd --marketplace marcomarkl/cmd-skills
+```
+
+**Ohne SSH-Schlüssel für GitHub:** Bei der Kurzform `owner/repo` klont Claude Code per SSH, sobald `ssh -T git@github.com` gelingt, sonst per HTTPS. Diesen Rückfall auf HTTPS hat laut Doku nur der Shell-Befehl, nicht `/plugin install` in der Session und nicht das Aktualisieren. Wer keinen Schlüssel bei GitHub hinterlegt hat, setzt deshalb vorher die Variable, die immer HTTPS erzwingt, etwa in der Shell-Konfiguration:
+
+```bash
+export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
 ```
 
 Aktualisieren braucht **zwei** Befehle — `marketplace update` allein legt die neue Version nur in den Cache und hebt die installierte Version nicht an:
@@ -29,7 +41,9 @@ claude plugin marketplace update marco-markl   # neue Version holen
 claude plugin update cmd@marco-markl           # installierte Version anheben
 ```
 
-Danach `/reload-plugins` oder eine neue Session starten. Entfernen:
+Danach `/reload-plugins` oder eine neue Session starten. **Automatisch aktualisiert wird nichts:** Für Marketplaces von Dritten wie diesen ist das Auto-Update laut Doku standardmäßig aus. Wer es will, schaltet es in `/plugin` unter *Marketplaces* für `marco-markl` ein; sonst bleibt die installierte Version stehen, bis du die beiden Befehle oben ausführst. Neue Fassungen kommen nur mit einer neuen Versionsnummer an, siehe [`CHANGELOG.md`](CHANGELOG.md).
+
+Entfernen:
 
 ```bash
 claude plugin uninstall cmd@marco-markl        # Plugin entfernen

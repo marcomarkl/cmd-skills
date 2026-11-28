@@ -15,8 +15,8 @@
       "author": {
         "name": "Marco Markl"
       },
-      "homepage": "https://github.com/marcomarkl/plugin-cmd-skills#readme",
-      "repository": "https://github.com/marcomarkl/plugin-cmd-skills",
+      "homepage": "https://github.com/marcomarkl/cmd-skills#readme",
+      "repository": "https://github.com/marcomarkl/cmd-skills",
       "license": "MIT",
       "keywords": ["planning", "workflow", "claude-md", "review", "interview", "settings", "permissions"],
       "category": "productivity"
