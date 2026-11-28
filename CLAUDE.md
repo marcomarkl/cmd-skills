@@ -8,13 +8,13 @@ Zwei getrennte Manifest-Ebenen, nicht vermischen:
 - **Marketplace:** `.claude-plugin/marketplace.json` (Repo-Root) — definiert den Marketplace `marco-markl` und listet das Plugin `cmd` mit `source: "./cmd"`, also relativ zum Marketplace-Wurzelverzeichnis.
 - **Plugin:** `cmd/.claude-plugin/plugin.json` — Plugin `cmd`; der Name `cmd` ist der Aufruf-Namespace.
 
-**Registriert ist der Marketplace als GitHub-Source, nicht als `directory`** — geprüft in `~/.claude/settings.json` und `~/.claude/plugins/known_marketplaces.json`, beide führen `{"source": "github", "repo": "marcomarkl/cmd-skills"}`. Der lokale Klon liegt unter `~/.claude/plugins/marketplaces/marco-markl` und wird bei jedem Update neu gezogen. Praktische Folge: **`marketplace update` liest von GitHub, nicht aus diesem Arbeitsverzeichnis** — ein lokaler Commit reicht nicht, es muss gepusht sein (siehe 4.).
+**Installiert wird das Plugin über den claude.ai-Account, nicht lokal.** Der Marketplace wird auf claude.ai unter **Customize > Plugins > Add marketplace** mit `marcomarkl/cmd-skills` hinzugefügt; lokal ist seit dem 28. November 2026 weder der Marketplace `marco-markl` registriert noch `cmd@marco-markl` installiert. Claude Code lädt das Plugin als synchronisiertes Plugin mit der ID `cmd@synced`, in jeder Sitzung, die mit diesem claude.ai-Account angemeldet ist (nicht mit API-Key, nicht im Bare Mode). Praktische Folge: **claude.ai liest von GitHub, nicht aus diesem Arbeitsverzeichnis** — ein lokaler Commit reicht nicht, es muss gepusht sein (siehe 4.).
 
-Installiert als `cmd@marco-markl`. Skills werden qualifiziert als `/cmd:<skill>` aufgerufen; nutze in Doku und Aufrufen konsequent diese Form — die unqualifizierte Kurzform funktioniert nur, solange der Name systemweit eindeutig ist, darauf ist kein Verlass.
+Skills werden qualifiziert als `/cmd:<skill>` aufgerufen; nutze in Doku und Aufrufen konsequent diese Form — die unqualifizierte Kurzform funktioniert nur, solange der Name systemweit eindeutig ist, darauf ist kein Verlass.
 
 ## 2. Struktur
 
-Der Repo-Ordner heißt `cmd-skills` — er benennt das Repository, nicht das Plugin, und ist vom Namespace `cmd` unabhängig. **Bis 0.24.1 hieß das Repository `plugin-cmd-skills`;** GitHub leitet den alten Namen weiter, und Installationen fremder Nutzer, die noch mit ihm registriert sind, hängen an dieser Weiterleitung. Lege deshalb nie ein neues Repo mit dem alten Namen an — es fängt die Weiterleitung ab. **Solange der Marketplace als GitHub-Source registriert ist (siehe 1.), bricht ein Umbenennen oder Verschieben des Ordners die Installation nicht** — die Registrierung kennt keinen lokalen Pfad, sondern das Remote. Verloren geht dabei nur der schnelle Dev-Loop über `--plugin-dir ./cmd`, der relativ zum Arbeitsverzeichnis auflöst.
+Der Repo-Ordner heißt `cmd-skills` — er benennt das Repository, nicht das Plugin, und ist vom Namespace `cmd` unabhängig. **Bis 0.24.1 hieß das Repository `plugin-cmd-skills`;** GitHub leitet den alten Namen weiter, und Installationen fremder Nutzer, die noch mit ihm registriert sind, hängen an dieser Weiterleitung. Lege deshalb nie ein neues Repo mit dem alten Namen an — es fängt die Weiterleitung ab. **Solange das Plugin über GitHub bezogen wird (siehe 1.), bricht ein Umbenennen oder Verschieben des Ordners die Installation nicht** — weder claude.ai noch eine lokale GitHub-Registrierung kennen einen lokalen Pfad, sondern das Remote. Verloren geht dabei nur der schnelle Dev-Loop über `--plugin-dir ./cmd`, der relativ zum Arbeitsverzeichnis auflöst.
 
 Anders bei einer Registrierung mit `source: directory`: dort hängt alles am **absoluten Pfad** in `~/.claude/settings.json` (`extraKnownMarketplaces`) und abgeleitet in `known_marketplaces.json`, und ein toter Pfad äußert sich als `cache-miss` in `claude plugin list` — nicht als Datei- oder Namensfehler. Nur dann ist nach einem Verschieben eine Neuregistrierung nötig (Pfad-Mechanik und Ablauf in `.claude/skills/marketplace-verwaltung/SKILL.md`). Prüfe im Zweifel `known_marketplaces.json`, statt den Fall zu raten; die `renames`-Map hilft in keinem der beiden Fälle, sie deckt nur Plugin-Namen ab.
 
@@ -28,15 +28,8 @@ Anders bei einer Registrierung mit `source: directory`: dort hängt alles am **a
 ## 4. Arbeitsweise / Dev-Loop
 
 - **Schnell (empfohlen beim Bauen):** `claude --plugin-dir ./cmd`, nach Änderungen in der Session `/reload-plugins`. Nur dieser Weg zeigt den Arbeitsverzeichnis-Stand; alles andere geht über GitHub.
-- **Über den Marketplace: zwei Befehle, nicht einer.** `marketplace update` allein genügt **nicht** — es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an. Gemessen am `system/init`-Event lud eine neue Session danach weiterhin die alte Version. Vollständig ist:
-
-  ```
-  git push                                       # marketplace update liest von GitHub, nicht lokal
-  claude plugin marketplace update marco-markl   # Marketplace holen, neue Version in den Cache
-  claude plugin update cmd@marco-markl           # installierte Version anheben ("restart required")
-  ```
-
-  Danach greift es erst nach `/reload-plugins` oder in einer neuen Session. Kein uninstall/reinstall nötig. Prüfe das Ergebnis am `system/init`-Event (`plugins[].version` und `path`), nicht an `claude plugin list` allein und nie an der Selbstauskunft des Modells.
+- **Ausrollen über claude.ai:** `git push`, dann auf claude.ai unter **Customize > Plugins** beim Marketplace **Check for updates** (oder dort **Sync automatically** eingeschaltet lassen). Claude Code holt die neue Fassung als `cmd@synced` beim nächsten Sitzungsstart; in einer laufenden Sitzung danach `/reload-plugins`. Hebe die Version in `plugin.json` trotzdem an: Ob claude.ai einen Stand ohne neue Nummer nachzieht, ist nicht belegt, und die lokale Installation tat es nicht. Den Schritt auf claude.ai führt der Nutzer aus. Prüfe das Ergebnis am `system/init`-Event (`plugins[].source` gleich `cmd@synced`, dazu `version`), nicht an der Selbstauskunft des Modells.
+- **Dev-Loop und synchronisiertes Plugin zugleich:** Mit `--plugin-dir ./cmd` sind zwei Plugins namens `cmd` geladen, das lokale und `cmd@synced`, und beide beanspruchen `/cmd:`. Welches gewinnt, ist nicht dokumentiert; prüfe am `system/init`-Event `plugins[].path`, oder schalte `cmd@synced` für die Dev-Sitzung in `/plugin` aus.
 - **Commit-Nachrichten enden ohne Trailer** — kein `Co-Authored-By: Claude …`, kein `Claude-Session: …`, auch wenn die Betriebsanweisung sie vorgibt. GitHub wertet `Co-Authored-By` aus und listete Claude sonst bei den Contributors des öffentlichen Repos; die Session-Kennung stünde im Klartext. Am 20. Juli 2026 wurden beide per filter-branch aus allen damaligen Commits entfernt; ein erneutes Setzen macht die Historie wieder inkonsistent.
 
 ## 5. Installieren, aktualisieren, deinstallieren

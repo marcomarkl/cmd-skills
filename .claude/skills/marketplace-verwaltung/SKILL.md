@@ -1,13 +1,17 @@
 ---
 name: marketplace-verwaltung
-description: Lokaler Maintainer-Pfad für den Marketplace marco-markl und das Plugin cmd — installieren, aktualisieren, deaktivieren, deinstallieren, neu registrieren. Nutze diesen Skill, wenn im Repo cmd-skills eine Marketplace- oder Plugin-Registrierung angefasst werden soll, wenn `claude plugin list` einen `cache-miss` meldet oder wenn ein Marketplace-Pfad nach Verschieben oder Umbenennen des Repo-Ordners tot ist.
+description: Maintainer-Pfad für das Plugin cmd — Ausrollen über claude.ai (cmd@synced) und, falls gewünscht, eine lokale Registrierung des Marketplace marco-markl installieren, aktualisieren, deaktivieren, deinstallieren, neu registrieren. Nutze diesen Skill, wenn im Repo cmd-skills eine neue Version ausgerollt oder eine Marketplace- oder Plugin-Registrierung angefasst werden soll, wenn `claude plugin list` einen `cache-miss` meldet oder wenn ein Marketplace-Pfad nach Verschieben oder Umbenennen des Repo-Ordners tot ist.
 ---
 
-# Marketplace und Plugin verwalten (lokaler Maintainer-Pfad)
+# Marketplace und Plugin verwalten (Maintainer-Pfad)
 
-Der öffentliche Installationsweg (für Fremde, über GitHub) steht im [Root-README](../../../README.md); hier geht es um den lokalen Maintainer-Pfad. Als CLI (`claude plugin …`); die meisten Befehle gibt es auch als `/plugin …` in der Session. Die remove/add-Sequenz weiter unten gilt für den **noch nicht registrierten** Fall — auf dieser Maschine ist `marco-markl` bereits registriert und das Plugin installiert.
+Der öffentliche Installationsweg (für Fremde, über GitHub) steht im [Root-README](../../../README.md); hier geht es um den Maintainer-Pfad. Als CLI (`claude plugin …`); die meisten Befehle gibt es auch als `/plugin …` in der Session. Auf dieser Maschine ist `cmd` seit dem 28. November 2026 nicht lokal installiert, sondern über den claude.ai-Account als `cmd@synced` (siehe `CLAUDE.md` §1); der Marketplace `marco-markl` ist lokal nicht registriert. Die CLI-Befehle unten gelten nur, wenn du ihn wieder lokal registrierst.
 
-## Repo-Änderung ausrollen: drei Schritte
+## Repo-Änderung ausrollen über claude.ai
+
+`git push`, dann auf claude.ai unter **Customize > Plugins** beim Marketplace **Check for updates** (oder **Sync automatically** eingeschaltet lassen). Claude Code holt die neue Fassung als `cmd@synced` beim nächsten Sitzungsstart, in einer laufenden Sitzung danach `/reload-plugins`. Hebe die Version in `plugin.json` an; ob claude.ai einen Stand ohne neue Nummer nachzieht, ist nicht belegt. Den Schritt auf claude.ai führt der Nutzer aus. Prüfen am `system/init`-Event: `plugins[].source` ist `cmd@synced`, `version` die neue.
+
+## Repo-Änderung ausrollen bei lokaler Registrierung: drei Schritte
 
 `marketplace update` allein genügt nicht: Es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an — eine neue Session lud danach messbar weiterhin die alte. Und weil `marco-markl` als **GitHub-Source** registriert ist (`known_marketplaces.json`: `{"source": "github", "repo": "marcomarkl/cmd-skills"}`), liest der Befehl vom Remote, nicht aus dem Arbeitsverzeichnis: ohne Push passiert gar nichts.
 
