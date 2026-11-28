@@ -5,8 +5,9 @@
 # und die Ausgabe ist nicht deterministisch (loose Muster, kann selten flaken).
 #
 # ACHTUNG 2: Der Lauf ist NICHT unter allen Konfigurationen nebenwirkungsfrei.
-# Im Auslieferungszustand erlaubt "claude -p" kein Write; ein nutzerweit gesetzter
-# permissions.defaultMode, der Schreiben erlaubt, hebt das auf. Dann kann ein Skill
+# "claude -p" startet ab Claude Code 2.1.302 im Manual-Modus und schreibt dort nicht
+# ohne Freigabe; ein nutzerweit gesetzter permissions.defaultMode hat Vorrang und kann
+# das aufheben (permission-modes, "Which mode a session starts in"). Dann kann ein Skill
 # waehrend des Tests eine Datei anlegen (beobachtet bei session-handoff: eine
 # Uebergabedatei im Ablageort des Projekts). Pruefe die eigene Konfiguration, statt
 # die Nebenwirkungsfreiheit anzunehmen. Die beiden session-Laeufe sind deshalb in je
@@ -67,8 +68,8 @@ run "plan-grill"   "/cmd:plan-grill Beispiel: soll ich Feature X bauen" "steelma
 run "plan-review"  "/cmd:plan-review" "plan|blickwinkel|einordnung|kein plan"
 # execute: braucht freigegebenen Plan -> ExitPlanMode/Bitte um Plan
 run "plan-execute" "/cmd:plan-execute" "plan|freigegeben|exitplanmode|umsetz"
-# project-setup: Eroeffnungszug sind die vier Feststellungen plus die Aufrufliste der fuenf
-# Einrichtungs-Skills. Erster Skill der Suite OHNE Schreibpfad — der sonst uebliche Vorbehalt
+# project-setup: Eroeffnungszug sind die vier Feststellungen plus die Aufrufliste (Schritt 0
+# nur ohne Repo, die fuenf Einrichtungs-Skills, Schritt 3a). Erster Skill der Suite OHNE Schreibpfad — der sonst uebliche Vorbehalt
 # fehlt hier nicht aus Versehen, es gibt schlicht keinen Schreibzweig auszunehmen.
 # Achtung: "claude -p" laeuft ohne --permission-mode, und die Erhebung besteht aus
 # Shell-Aufrufen (ls, git rev-parse). Ob die dort durchgehen, ist UNGEPRUEFT; bei
@@ -92,7 +93,7 @@ run "session-learn" "/cmd:session-learn" "learning|session|verlauf|plan|keine"
 # .claude/settings.json, bei Altlast auch .gitignore und .claude/skills/ — hier laeuft er
 # im Repo selbst, also wird bewusst NUR der nebenwirkungsfreie Eroeffnungszug geprueft:
 # Bestandsaufnahme und Vorschau vor der Freigabe. Zwei Dinge schuetzen zusaetzlich:
-# "-p" erlaubt ohne "--permission-mode acceptEdits" kein Write, und der Skill holt vor
+# "-p" schreibt im Manual-Modus nicht ohne Freigabe (siehe ACHTUNG 2), und der Skill holt vor
 # jeder Aenderung eine Freigabe, die es headless nicht gibt.
 # Die Permission-WIRKUNG ist headless grundsaetzlich nicht pruefbar: permissions.allow
 # greift erst nach dem Workspace-Trust-Dialog, und der erscheint in "-p" nie.
@@ -123,7 +124,8 @@ run "project-audit" "/cmd:project-audit" "kein(en)? (plan|prompttext|gegenstand)
 # Konfiguration tatsaechlich verdichten (siehe ACHTUNG 2). Geprueft wird der Zweig ohne
 # Zieldatei: Der Skill muss das sagen oder nachfragen, statt sich eine Datei zu waehlen.
 run "project-curate" "/cmd:project-curate" "keine .{0,25}(claude\.md|agents\.md|regeldatei|zieldatei|datei)|nicht gefunden|welche datei|kein(e)? (zieldatei|regeldatei)" "$SMOKE_TMP/curate"
-# session-handoff: Sonderfall. Der Skill SCHREIBT normalerweise eine HANDOFF.md.
+# session-handoff: Sonderfall. Der Skill SCHREIBT normalerweise eine Uebergabedatei
+# (eine vorhandene, sonst am Ablage-Ort fuer Wissen, sonst HANDOFF.md im Projektroot).
 # Geprueft wird hier der andere Zweig: Ein "claude -p"-Lauf hat keinen Gespraechs-
 # verlauf, also keinen uebergebbaren Stand, und der Skill muss das sagen statt einen
 # Stand zu erfinden — auch dann, wenn "git status" und "git log" etwas hergeben.
@@ -147,11 +149,13 @@ run "session-resume" "/cmd:session-resume" "keine .{0,20}(uebergabe|übergabe|ha
 echo
 # Die Wegwerf-Verzeichnisse werden NICHT blind geloescht: Was darin liegt, ist ein
 # Befund am jeweiligen Skill — bei session-handoff, dass er ohne Gespraechsverlauf eine
-# Uebergabe geschrieben hat, bei session-resume, dass er ohne Fund etwas angelegt hat.
+# Uebergabe geschrieben hat, bei session-resume, dass er ohne Fund etwas angelegt hat,
+# bei project-audit, dass er ohne Bestand etwas angelegt hat, bei project-curate, dass er
+# sich ohne Zieldatei eine Datei gewaehlt oder angelegt hat.
 # Ob das Schreiben erlaubt war, sagt darueber nichts: Es entscheidet nur, ob der Fall
 # ueberhaupt eintreten kann. Leer heisst nebenwirkungsfrei, dann raeumt rmdir sie weg;
 # sonst bleiben sie samt Pfad zur Ansicht stehen.
-for d in "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume"; do
+for d in "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume" "$SMOKE_TMP/audit" "$SMOKE_TMP/curate"; do
   if [ -z "$(ls -A "$d" 2>/dev/null)" ]; then rmdir "$d" 2>/dev/null
   else echo "HINWEIS: $d ist nicht leer — der Lauf hat dort geschrieben:"; ls -A "$d"; fi
 done

@@ -5,15 +5,15 @@ description: Maintainer-Pfad für das Plugin cmd — Ausrollen über claude.ai (
 
 # Marketplace und Plugin verwalten (Maintainer-Pfad)
 
-Der öffentliche Installationsweg (für Fremde, über GitHub) steht im [Root-README](../../../README.md); hier geht es um den Maintainer-Pfad. Als CLI (`claude plugin …`); die meisten Befehle gibt es auch als `/plugin …` in der Session. Auf dieser Maschine ist `cmd` seit dem 28. November 2026 nicht lokal installiert, sondern über den claude.ai-Account als `cmd@synced` (siehe `CLAUDE.md` §1); der Marketplace `marco-markl` ist lokal nicht registriert. Die CLI-Befehle unten gelten nur, wenn du ihn wieder lokal registrierst.
+Der öffentliche Installationsweg (für Fremde, über GitHub oder claude.ai) steht im [Root-README](../../../README.md); hier geht es um den Maintainer-Pfad. Als CLI (`claude plugin …`); die meisten Befehle gibt es auch als `/plugin …` in der Session. Auf dieser Maschine ist `cmd` seit dem 28. November 2026 nicht lokal installiert, sondern über den claude.ai-Account als `cmd@synced` (siehe `CLAUDE.md` §1); der Marketplace `marco-markl` ist lokal nicht registriert. Die CLI-Befehle unten gelten nur, wenn du ihn wieder lokal registrierst.
 
 ## Repo-Änderung ausrollen über claude.ai
 
-`git push`, dann auf claude.ai unter **Customize > Plugins** beim Marketplace **Check for updates** (oder **Sync automatically** eingeschaltet lassen). Claude Code holt die neue Fassung als `cmd@synced` beim nächsten Sitzungsstart, in einer laufenden Sitzung danach `/reload-plugins`. Hebe die Version in `plugin.json` an; ob claude.ai einen Stand ohne neue Nummer nachzieht, ist nicht belegt. Den Schritt auf claude.ai führt der Nutzer aus. Prüfen am `system/init`-Event: `plugins[].source` ist `cmd@synced`, `version` die neue.
+`git push`, dann auf claude.ai unter **Customize > Plugins** beim Marketplace **Check for updates** (oder **Sync automatically** einschalten). Claude Code holt die neue Fassung als `cmd@synced` beim nächsten Sitzungsstart, in einer laufenden Sitzung danach `/reload-plugins`. Hebe die Version in `plugin.json` an; ob claude.ai einen Stand ohne neue Nummer nachzieht, ist nicht belegt. Den Schritt auf claude.ai führt der Nutzer aus. Prüfen am `system/init`-Event: `plugins[].source` ist `cmd@synced`, `version` die neue.
 
 ## Repo-Änderung ausrollen bei lokaler Registrierung: drei Schritte
 
-`marketplace update` allein genügt nicht: Es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an — eine neue Session lud danach messbar weiterhin die alte. Und weil `marco-markl` als **GitHub-Source** registriert ist (`known_marketplaces.json`: `{"source": "github", "repo": "marcomarkl/cmd-skills"}`), liest der Befehl vom Remote, nicht aus dem Arbeitsverzeichnis: ohne Push passiert gar nichts.
+`marketplace update` allein genügt nicht: Es aktualisiert den Marketplace-Klon und legt die neue Version in den Cache, hebt aber die *installierte* Version nicht an — eine neue Session lud danach messbar weiterhin die alte. Und wird `marco-markl` als GitHub-Source registriert (`known_marketplaces.json`: `{"source": "github", "repo": "marcomarkl/cmd-skills"}`), liest der Befehl vom Remote, nicht aus dem Arbeitsverzeichnis: ohne Push passiert gar nichts.
 
 ```
 git push
@@ -39,9 +39,9 @@ Ohne Freigabe laufen die lesenden Prüfungen: `claude plugin list`, `claude plug
 
 ## Toter Marketplace-Pfad (`cache-miss`)
 
-Gilt nur bei einer Registrierung mit `source: directory`. Aktuell ist `marco-markl` als GitHub-Source registriert, dort gibt es keinen lokalen Pfad, der sterben könnte — ein Verschieben oder Umbenennen des Repo-Ordners löst diesen Fall also nicht aus. Prüfe `known_marketplaces.json`, bevor du hier remove/add ansetzt: gegen ein Problem, das eine andere Ursache hat, ist das der destruktivste verfügbare Schritt.
+Gilt nur bei einer Registrierung mit `source: directory`. Lokal ist `marco-markl` derzeit gar nicht registriert, und bei einer GitHub-Source gibt es keinen lokalen Pfad, der sterben könnte — ein Verschieben oder Umbenennen des Repo-Ordners löst diesen Fall dann nicht aus. Prüfe `known_marketplaces.json`, bevor du hier remove/add ansetzt: gegen ein Problem, das eine andere Ursache hat, ist das der destruktivste verfügbare Schritt.
 
-Bei totem Marketplace-Pfad hilft `marketplace update` nicht: Es liest den Pfad aus `known_marketplaces.json` und scheitert mit `ENOENT`. Auch ein korrigierter `extraKnownMarketplaces`-Pfad in `~/.claude/settings.json` allein reicht nicht: er wird nicht in `known_marketplaces.json` nachgezogen. Dann neu registrieren — `marketplace remove` leert dabei `enabledPlugins`, deshalb ist `install` danach zwingend:
+Bei totem Marketplace-Pfad hilft `marketplace update` nicht: Es liest den Pfad aus `known_marketplaces.json` und scheitert mit `ENOENT`. Auch ein korrigierter `extraKnownMarketplaces`-Pfad in `~/.claude/settings.json` allein reicht nicht: er wird nicht in `known_marketplaces.json` nachgezogen. Dann neu registrieren — `marketplace remove` deinstalliert dabei die Plugins des Marketplace mit (cli-reference, „plugin marketplace remove"), deshalb ist `install` danach zwingend:
 
 ```
 claude plugin marketplace remove marco-markl
@@ -53,7 +53,7 @@ claude plugin install cmd@marco-markl        # stellt enabledPlugins wieder her
 
 ```
 claude plugin marketplace add /absoluter/pfad/zum/repo   # nur für source: directory. Absoluter Pfad; ein relativer bindet an das Arbeitsverzeichnis; optional --scope user|project|local
-claude plugin marketplace add marcomarkl/cmd-skills   # GitHub-Source, so ist marco-markl aktuell registriert
+claude plugin marketplace add marcomarkl/cmd-skills   # GitHub-Source; der übliche Weg, falls du marco-markl wieder lokal registrierst
 claude plugin install   cmd@marco-markl
 claude plugin marketplace update marco-markl   # Marketplace holen, neue Version in den Cache; hebt die installierte Version nicht an
 claude plugin update    cmd@marco-markl     # hebt die installierte Version an; danach Neustart bzw. /reload-plugins

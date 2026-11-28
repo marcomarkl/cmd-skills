@@ -1,6 +1,6 @@
 ---
 name: plan-review
-description: Reviewt den zuletzt erstellten Plan in mehreren Runden mit rotierenden Blickwinkeln, hinterfragt jeden Befund, arbeitet die belastbaren direkt in den bestehenden Plan ein und protokolliert Befunde und Blickwinkel revidierbar. Läuft, bis die Blickwinkel erschöpft sind. Fachgebietsunabhängig. Nutzen nach /plan, wenn der Plan schon existiert und direkt geändert wird.
+description: Reviewt den zuletzt erstellten Plan in mehreren Runden mit rotierenden Blickwinkeln, hinterfragt jeden Befund, arbeitet die belastbaren direkt in den bestehenden Plan ein und protokolliert Befunde und Blickwinkel revidierbar. Läuft, bis die Blickwinkel erschöpft sind. Fachgebietsunabhängig. Für jeden bestehenden Plan, ob aus plan-grill, /plan oder selbst geschrieben; danach setzt plan-execute um.
 argument-hint: "[optionaler Zusatzfokus]"
 disable-model-invocation: true
 ---

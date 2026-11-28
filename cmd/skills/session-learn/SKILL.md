@@ -1,6 +1,6 @@
 ---
 name: session-learn
-description: Wertet den Verlauf der laufenden Session aus und leitet daraus dauerhafte, belegbare Learnings für künftige Sessions ab, routet jedes an den passenden projektlokalen Ort (Projekt-CLAUDE.md, references oder Repo, nie user-global; nutzt das Memory-System nicht) und fasst sie in einen Plan, den plan-review härtet und plan-execute anwendet. Schreibt selbst nichts an die Zielorte. Gedacht als End-of-Session-Retro, eigenständig nutzbar.
+description: Wertet den Verlauf der laufenden Session aus und leitet daraus dauerhafte, belegbare Learnings für künftige Sessions ab, routet jedes an die billigste dauerhafte Form im Projekt (Check, Hook oder Permission-Regel als Vorschlag, Skript oder Skill, paths-Regel oder references, zuletzt die Regeldatei; nie user-global, nutzt das Memory-System nicht) und fasst sie in einen Plan, den plan-review härtet und plan-execute anwendet. Schreibt selbst nichts an die Zielorte. Gedacht als End-of-Session-Retro, eigenständig nutzbar.
 argument-hint: "[optionaler Fokus oder aufräumen]"
 disable-model-invocation: true
 ---

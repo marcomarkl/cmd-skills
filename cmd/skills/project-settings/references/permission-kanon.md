@@ -9,12 +9,12 @@ Adressatenhinweis: Diese Datei ist Nachschlagewerk für dich beim Ausführen von
 - Pfad-Präfixe — `//`, `~/`, `/`, `./` und stumme Mischformen
 - Workspace-Trust — wann `allow` greift, und was die Kandidaten-Übernahme daran ändert
 - Geschützte Pfade — `.claude` und `.git`, gegen die keine allow-Regel hilft
-- Was die deny-Liste nicht abdeckt — Read-Tool statt Shell
+- Was die deny-Liste nicht abdeckt — erkannte Shell-Befehle ja, Skripte und `grep -r` nicht
 - Was die deny-Liste zusätzlich abdeckt — Read-deny sperrt auch Edit und Write
 - Bewusst offene Lücke bei git
 - Regelsyntax, kurz
 
-Stand der Belege, an der Herstellerdoku (`code.claude.com/docs/en/`) nachgeprüft: `permissions`, `permission-modes`, `settings` und `tools-reference` am 16. August 2026, `hooks` am 12. September 2026. Ein gemeinsames Datum stünde für eine Prüfung, die so nicht stattgefunden hat.
+Stand der Belege, an der Herstellerdoku (`code.claude.com/docs/en/`) nachgeprüft: `permissions`, `permission-modes`, `settings` und `tools-reference` am 16. August 2026, `hooks` am 12. September 2026. Am 28. November 2026 erneut geprüft und nachgemessen: die Zeile `Read(//**)`, die Begründung des Zeitankers und der Abschnitt „Was die deny-Liste nicht abdeckt" (`permissions`, `settings`, `tools-reference`; Claude Code 2.1.331). Ein gemeinsames Datum stünde für eine Prüfung, die so nicht stattgefunden hat.
 
 ## Projekt: `.claude/settings.json`
 
@@ -71,7 +71,7 @@ Je Regel, was sie freigibt, was sie nicht freigibt, und warum sie im Kanon steht
 | `WebSearch` | Websuche ohne Prompt | Keinen Seitenabruf; das ist `WebFetch` | Bedarf der Suite: der Faktenvorlauf von `plan-grill` und die Belegpflicht der Ausführungsdisziplin, die Versionsnummern und Fakten per Websuche verifizieren lässt, statt sie zu raten |
 | `WebFetch(domain:*)` | Abruf jeder Domain ohne Prompt | Keine Downloads oder Skripte über die Shell | Bedarf der Suite: nur Doku-Domains wie `code.claude.com`. **Alle** Domains sind darüber hinaus Entscheidung des Maintainers; eine Liste der Doku-Domains wäre für die Suite gleichwertig |
 | `Bash(git *)` | Jedes git-Kommando ohne Prompt, soweit keine `ask`-Regel greift | Nicht die sechs Formen der `ask`-Liste; nicht `cd <anderswo> && git …`, das wegen fremder Hooks prompt | Bedarf der Suite: Inventur (`git status`, `git log`, `git remote -v`), Verschieben mit Historie (`git mv`) und der Rückweg (`git restore`) in `project-structure`, `project-settings` und `session-handoff` |
-| `Read(//**)` | Lesen im ganzen Dateisystem ohne Prompt, soweit keine `deny`-Regel greift | Nicht die dreizehn `deny`-Pfade; nicht die Shell (`cat`, siehe unten) | Bedarf der Suite, erstmals gemessen am 12. September 2026 gegen Claude Code 2.1.269 (damals vier Skills mit zwölf `references/`-Dateien), Stand 18. September 2026: **acht Skills laden 27 `references/`-Dateien** aus dem Plugin-Cache unter `~/.claude/plugins/` nach, außerhalb des Arbeitsverzeichnisses. Im Standardmodus prompt jeder dieser Zugriffe und scheitert headless („Claude requested permissions to read from …, but you haven't granted it yet"). Fremde Repos und `~/.claude/` darüber hinaus zu lesen ist Entscheidung des Maintainers |
+| `Read(//**)` | Lesen im ganzen Dateisystem ohne Prompt, soweit keine `deny`-Regel greift | Nicht die dreizehn `deny`-Pfade; nicht Shell-Befehle, die Claude Code nicht als Dateizugriff erkennt (siehe unten) | Bedarf der Suite: **acht Skills laden 30 `references/`-Dateien** aus dem Plugin-Verzeichnis nach (installiert unter `~/.claude/plugins/cache/`, über claude.ai synchronisiert unter `~/.claude/plugins/synced/`), außerhalb des Arbeitsverzeichnisses. Zuletzt gemessen am 28. November 2026 gegen Claude Code 2.1.331, headless im Standardmodus: Jeder dieser Zugriffe scheitert („Claude requested permissions to read from …, but you haven't granted it yet"), auch unter `~/.claude/`, obwohl die Doku Plugin-Dateien dort von Lese-Prompts ausnimmt. Erstmals gemessen am 12. September 2026 gegen 2.1.269. Fremde Repos und `~/.claude/` darüber hinaus zu lesen ist Entscheidung des Maintainers |
 
 Alle vier wirken erst nach angenommenem Workspace-Trust (siehe unten). Bis dahin prompten die Zugriffe, und `Read(//**)` deckt das Nachladen der `references/` erst danach; unmittelbar nach der Einrichtung trägt es also noch nicht.
 
@@ -95,7 +95,7 @@ Ergänzung **derselben** Datei, kein zweites Ziel: derselbe `.claude/settings.js
 }
 ```
 
-**Wozu.** Ein Agent hat keinen Zeitsinn. Der Verlauf ist eine Folge von Turns ohne Uhr: Zwischen zwei Nachrichten können zwanzig Sekunden oder sechs Stunden liegen, und im Kontext sieht beides gleich aus. Ein Messwert aus einem früheren Turn wirkt so frisch wie beim Erheben. Claude Code liefert von sich aus das **Datum** im Systemprompt, nicht die Uhrzeit, und setzt es beim Sessionstart. Der Hook trägt Uhrzeit und Turn-Aktualität nach.
+**Wozu.** Ein Agent hat keinen Zeitsinn. Der Verlauf ist eine Folge von Turns ohne Uhr: Zwischen zwei Nachrichten können zwanzig Sekunden oder sechs Stunden liegen, und im Kontext sieht beides gleich aus. Ein Messwert aus einem früheren Turn wirkt so frisch wie beim Erheben. Der Hook gibt jedem Turn Datum und Uhrzeit des Rechners mit.
 
 Der Hook macht den Verzug nur *sichtbar*. Die Pflicht, die daraus folgt, formuliert der Regelkatalog von `project-rules` als eigenständige Regel; wer nur diesen Wert entfernt, entfernt die Sichtbarkeit, nicht die Pflicht.
 
@@ -119,7 +119,7 @@ Der Hook macht den Verzug nur *sichtbar*. Die Pflicht, die daraus folgt, formuli
 - **Wirktiefe unbekannt.** Die Doku sagt, der Text werde als Kontext aufgenommen, „that Claude can see and act on"; wie stark er auf das Verhalten durchschlägt, sagt sie nicht. Bleibt der Hinweis folgenlos, trägt die Regel aus `project-rules`, nicht dieser Wert.
 - **Kosten:** ein Prozessaufruf und geschätzt rund fünfzehn Tokens je Turn. Nicht nachgemessen, vernachlässigbar, aber nicht null.
 - **Der Hook misst die Systemzeit des Rechners**, auf dem Claude Code läuft, nicht die eines Zielsystems. Steuert das Projekt ein System in anderer Zeitzone, bleibt die Umrechnung Aufgabe des Agenten.
-- **Über Mitternacht fallen zwei Datumsangaben auseinander.** Das Datum im Systemprompt steht ab Sessionstart fest, der Hook liefert es je Turn neu. Eine Session über den Tageswechsel trägt beide Werte gleichzeitig. Maßgeblich ist der Hook-Wert, und das gehört gesagt: Genau dieser Tageswechsel war der auslösende Fehlerfall, und ein unaufgelöster Widerspruch im Kontext ist schlechter als eine einzige Quelle.
+- **Über Mitternacht können zwei Datumsangaben auseinanderfallen.** Trägt der Kontext ein Datum aus dem Sessionstart, liefert der Hook es je Turn neu, und eine Session über den Tageswechsel trägt beide Werte gleichzeitig. Maßgeblich ist der Hook-Wert, und das gehört gesagt: Genau dieser Tageswechsel war der auslösende Fehlerfall, und ein unaufgelöster Widerspruch im Kontext ist schlechter als eine einzige Quelle.
 - **Fehlt `date` oder eine POSIX-Shell**, schlägt der Hook bei **jedem** Turn fehl und erzeugt je Nachricht eine Fehlermeldung. Das ist schlechter als kein Hook. Die Doku nennt für Shell Form `sh -c` auf macOS und Linux, auf Windows Git Bash, und PowerShell, wenn Git Bash fehlt; unter PowerShell ist `date '+…'` nicht dasselbe Kommando. Deshalb: Befehl vorab in der Shell prüfen, eine Zeile und Exit 0 erwarten, und bei Fehlschlag den Wert nicht setzen.
 - **Ungeprüft** bleiben Windows und Linux im Zusammenspiel mit diesem Wert sowie `disableAllHooks` und managed settings, die ihn stumm wirkungslos machen können. `%Y-%m-%d %H:%M:%S %Z` selbst ist POSIX-`date` und GNU-`date` bekannt.
 
@@ -168,12 +168,11 @@ Schreibzugriffe auf eine feste Liste von Pfaden werden nie vorab genehmigt: `.gi
 
 ## Was die deny-Liste nicht abdeckt
 
-Die `Read(…)`-Einträge schützen die Datei-Tools, nicht die Shell. `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd` und die lesenden git-Formen gehören zum eingebauten Read-only-Bash-Satz, der in jedem Modus ohne Prompt läuft und nicht konfigurierbar ist. Der dokumentierte Weg, für ein solches Kommando doch einen Prompt zu erzwingen, ist genau eine `ask`- oder `deny`-Regel — daher die sechs `Bash(cat …)`-Einträge im selben Array.
+Die `Read(…)`-deny-Einträge gelten für die Datei-Tools und für Shell-Befehle, die Claude Code als Dateizugriff erkennt: laut Doku (`permissions`, „What Read and Edit rules cover", nachgeprüft am 28. November 2026) etwa `cat`, `head`, `tail`, `sed`, `tee` und Umleitungen. Nicht erfasst sind Befehle, deren Dateizugriff Claude Code nicht erkennt, etwa `grep -r muster .` oder ein Skript, das die Datei selbst öffnet.
 
-Das ist **kein vollständiger Schutz**, aber die Lücke ist kleiner, als sie klingt — die beiden Fälle sind zu trennen:
+Ob ein solcher Befehl promptet, entscheidet eine andere Ebene. `ls`, `cat`, `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd` und die lesenden git-Formen gehören zum eingebauten Read-only-Bash-Satz, der in jedem Modus ohne Prompt läuft und nicht konfigurierbar ist. `base64`, `xxd`, `od`, `strings` und jedes Skript prompten dagegen, weil der Kanon keine allgemeine `Bash`-Freigabe erteilt; allow enthält an Bash-Regeln nur `Bash(git *)` und `Bash(date:*)`. Wirklich offen ist damit, was beides zugleich ist: im Read-only-Satz und nicht als Dateizugriff erkannt, etwa `grep -r` über die geschützten Pfade.
 
-- **Prompt-frei und damit wirklich offen** ist nur, was im Read-only-Satz steht: `head ~/.ssh/id_rsa`, `tail`, `grep` und `find` über dieselben Pfade laufen ungefragt.
-- **Nicht prompt-frei**, weil nicht im Satz enthalten, sind `base64`, `xxd`, `od`, `strings` und jedes Skript: Sie sind von keiner deny-Regel gedeckt, prompten aber, weil der Kanon keine allgemeine `Bash`-Freigabe erteilt — allow enthält an Bash-Regeln nur `Bash(git *)` und `Bash(date:*)`.
+Die sechs `Bash(cat …)`-Einträge sind vermutlich redundant, seit die Read-deny-Regeln erkannte Shell-Befehle mit abdecken: `cat ~/.ssh/…` erkennt Claude Code als Dateizugriff. Nicht gemessen; sie bleiben wie `Bash(date:*)` als Absicherung, weil sie nichts kosten und die Erkennung in ihrem Bestand nicht zugesichert ist.
 
 Eine vollständige Aufzählung wäre eine Blacklist, die nie fertig wird; die Herstellerdoku warnt ausdrücklich, dass Bash-Regeln, die Argumente einschränken sollen, brüchig sind. Zwei Mechaniken verschieben die Grenze noch: Vor dem Abgleich werden Wrapper wie `timeout`, `nice`, `nohup`, `command` und flagloses `xargs` abgestreckt, `xargs cat ~/.ssh/id_rsa` fällt also unter die deny-Regel. Umgebungsrunner wie `npx`, `docker exec` oder `devbox run` werden **nicht** abgestreckt und führen an ihr vorbei. Der Riegel deckt den naheliegendsten Weg ab; die eigentliche Schranke bleibt, dass solche Dateien ohne Anlass nicht gelesen werden. Nenne die Grenze im Bericht, statt einen Schutz zu suggerieren, den die Konfiguration nicht leistet.
 

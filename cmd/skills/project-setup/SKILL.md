@@ -22,11 +22,11 @@ Genau vier Feststellungen, jede mit einer Folge in der Liste; was folgenlos blie
 3. Maßgebliche Regeldatei. `CLAUDE.md`, `AGENTS.md`, beide, keine, oder `CLAUDE.md` als Symlink beziehungsweise als Import-Hülle mit `@AGENTS.md` in der ersten Zeile. → Füllt das Argument der Schritte 4 und 5.
 
    Die Import-Hülle erkennst du an `@AGENTS.md` in der ersten Zeile; lies nur diese Zeile. Einen Symlink erkennst du so nicht, weil ein Lesevorgang ihm folgt und den Zielinhalt liefert; dafür brauchst du `ls -l`.
-4. Vorhandenes `.claude/`. Existiert der Ordner, existiert `.claude/settings.json`? Nur die Existenz, nicht der Inhalt. → Sagt an Schritt 1, ob dieser eine `settings.json` anlegt oder eine bestehende ergänzt. Ob `project-settings` schon lief, folgt daraus nicht: Eine `settings.json` kann aus jeder Quelle stammen.
+4. Vorhandenes `.claude/`. Existiert der Ordner, existiert `.claude/settings.json`? Nur die Existenz, nicht der Inhalt. → Füllt in Schritt 1 die Angabe „Fasst an": legt die `settings.json` an oder ergänzt eine bestehende. Ob `project-settings` schon lief, folgt daraus nicht: Eine `settings.json` kann aus jeder Quelle stammen.
 
 Kanon-Abgleich, Ablage-Inventur und Projektprofil leisten die Skills selbst. Du stellst deshalb auch nicht fest, welcher Schritt schon gelaufen ist.
 
-Scheitert eine Erhebung — ein Shell-Aufruf ist nicht zugelassen, ein Verzeichnis nicht lesbar —, brich nicht ab und rate nicht. Gib die Liste trotzdem aus und kennzeichne die betroffene Feststellung als unbekannt, die daran hängenden Hinweise als unbestimmt. Die Liste ist in jeder Lage dieselbe; nur ihre Hinweise hängen an der Erhebung.
+Scheitert eine Erhebung — ein Shell-Aufruf ist nicht zugelassen, ein Verzeichnis nicht lesbar —, brich nicht ab und rate nicht. Gib die Liste trotzdem aus und kennzeichne die betroffene Feststellung als unbekannt, die daran hängenden Hinweise und Angaben als unbestimmt. Die Liste ist in jeder Lage dieselbe; nur ihre Hinweise und Angaben hängen an der Erhebung.
 
 ## Schritt 2: die Liste ausgeben
 
@@ -39,17 +39,16 @@ Die Vorbedingungen sind Reihenfolge-Hinweise, keine Sperren: Jeder Skill läuft 
 | # | Aufruf | Vorbedingung | Fasst an | Abnahme |
 |---|---|---|---|---|
 | 0 | `git init` — nur wenn kein Repo existiert | keine | das Verzeichnis selbst | am Projekt: `.git/` existiert |
-| 1 | `/cmd:project-settings` — nimmt kein Argument | keine, läuft auch ohne Repo und im leeren Ordner | `.claude/settings.json`; bei Altlast aus einem früheren Lauf dazu `.gitignore` und `.claude/skills/` | am Projekt: `autoMemoryEnabled: false` steht darin — eine Stichprobe, nicht der ganze Kanon |
+| 1 | `/cmd:project-settings` — nimmt kein Argument | keine, läuft auch ohne Repo und im leeren Ordner | `.claude/settings.json`, angelegt oder ergänzt (Feststellung 4); bei Altlast aus einem früheren Lauf dazu `.gitignore` und `.claude/skills/` | am Projekt: `autoMemoryEnabled: false` steht darin — eine Stichprobe, nicht der ganze Kanon |
 | 2 | `/cmd:project-structure`, optional Fokus oder Pfad | keine gegenüber Schritt 1 | die Ablage, verschiebt Bestand, schreibt den Wegweiser `## Ablage` | am Projekt: der Abschnitt steht in der Datei · im Bericht: die Zeilenbilanz geht auf |
 | 3 | `/cmd:project-audit`, optional Fokus oder Pfad | nur sinnvoll bei vorhandenem Prompttext | nichts — liest und erzeugt einen Plan | im Bericht: Plan mit Befunden oder die ausdrückliche Feststellung, dass keiner standhielt |
 | 3a | `/cmd:plan-review`, dann `/cmd:plan-execute` | Schritt 3 hat einen Plan erzeugt | erst der Plan, dann die Dateien, die er nennt | am Projekt: die im Plan genannten Stellen sind geändert |
 | 4 | `/cmd:project-rules`, optional Pfad zur Zieldatei | Schritt 2 gelaufen, Zieldatei und Projektprofil bestätigt | genau die eine Regeldatei | kein Kriterium am Projekt — der Skill hinterlässt keine Marke; das schwächste hinreichende ist das Abdeckungs-Register in seiner Ausgabe |
 | 5 | `/cmd:project-curate`, optional Pfad zur Zieldatei | Schritt 4 gelaufen | dieselbe Regeldatei, nur verdichtend | im Bericht: die Maß-Zeile nennt Zeilen und Zeichen vorher und nachher |
 
-Vier Hinweise, die sonst als Defekt gelesen werden. Setze sie an den betroffenen Schritt, nicht als Sammelhinweis:
+Drei Hinweise, die sonst als Defekt gelesen werden. Setze sie an den betroffenen Schritt, nicht als Sammelhinweis:
 
 - Schritt 0: Alle schreibenden Skills laufen auch ohne Repo; sie sichern untrackte Dateien dann als `.bak`. Was fehlt, ist zweierlei: `project-structure` verschiebt nicht per `git mv`, die Historie geht verloren, und `git restore` als Rückweg entfällt. Ob der Ordner ein Repo werden soll, entscheidet der Nutzer.
-- Schritt 1: Legt er die `settings.json` neu an, greift der Zeitanker-Hook voraussichtlich erst nach `/hooks` oder in einer neuen Session — der Settings-Watcher beobachtet nur Verzeichnisse, die beim Sessionstart schon eine Settings-Datei hatten. Ergänzt er eine bestehende, greift er sofort. Woher du das weißt, sagt Feststellung 4.
 - Schritt 2: Im leeren Ordner legt `project-structure` die `CLAUDE.md` selbst an, mit nichts als dem Wegweiser; die Abnahme ist dann diese Datei, und der Bericht nennt sie unter „Angelegt" mit dem Rückweg `rm`. Existiert nur eine `AGENTS.md`, trägt sie den Wegweiser, und nichts wird angelegt.
 - Schritt 3: Der Audit schreibt an keinen Zielort. Ohne die beiden Schritte unter 3a bleibt sein Ergebnis ein Plan, den niemand anwendet — nenne sie deshalb zusammen mit ihm, nicht als Nachtrag.
 

@@ -2,6 +2,20 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.27.2
+
+Dokumentation auf den belegten Stand gebracht (Claude-Code-Doku und Messung vom 28. November 2026, Claude Code 2.1.331); das Verhalten der Skills ist unverändert.
+
+- **Root-README neu geschrieben, für fremde Nutzer.** Beide Installationswege (claude.ai als `cmd@synced` und Kommandozeile) mit Aktualisieren, Entfernen und der Regel, nur einen zu nutzen; Voraussetzungen mit Mindestversionen; eine Tabelle, was jeder der zwölf Skills an einem Projekt ändert.
+- **`cmd/README.md` überarbeitet.** Links auf Dateien außerhalb von `cmd/` sind absolute GitHub-URLs, weil im installierten Plugin nur `cmd/` liegt. Die zwölf Referenzabschnitte sind gegen die `SKILL.md` abgeglichen; der Auto-mode-Abschnitt folgt der aktuellen Doku (Startmodus ab 2.1.283, `claude -p` in Manual ab 2.1.302, „Yes, and use auto mode“ bei der Planfreigabe); die Score-Tabelle steht jetzt in `DESIGN.md`.
+- **Lesezugriffe auf `references/` nachgemessen.** Headless im Standardmodus werden sie auch für das über claude.ai synchronisierte Plugin und für `--plugin-dir` abgewiesen, obwohl die Doku Plugin-Dateien unter `~/.claude/` von Lese-Prompts ausnimmt. Die Begründung von `Read(//**)` bleibt „Bedarf der Suite“, mit neuem Messdatum.
+- **Veraltete Aussagen in Skilltexten korrigiert.** `project-settings`: Die Read-deny-Regeln decken laut Doku auch erkannte Shell-Dateibefehle; der Vorbehalt zum Settings-Watcher entfällt, weil eine mitten in der Sitzung angelegte `settings.json` laut Doku lädt. `project-setup` folgt mit drei statt vier Hinweisen; `DESIGN.md` zählt zwanzig kopierte Fakten. `permission-kanon.md` begründet den Zeitanker ohne die unbelegte Aussage, Claude Code liefere nur das Datum. Die Beschreibungen von `plan-review`, `plan-execute`, `session-learn` und `session-handoff` folgen dem Body.
+- **`cmd/evals/README.md` und `examples/transcripts.md`** an die Skills angeglichen; die Eval-README nennt die sechs Regex-Grader, die die Antwort prüfen, und warum zwei Datei-Grader auch bei abgewiesenem Schreiben bestehen.
+- **Plugin-Beschreibung** beginnt mit „Deutschsprachiges“ statt „Persönliches“, 476 Zeichen.
+- **Marketplace-Beschreibung** (`metadata.description`) ebenso auf deutschsprachige Skills umgestellt.
+- **`scripts/smoke.sh`** räumt die Wegwerf-Verzeichnisse von `project-audit` und `project-curate` jetzt wie die beiden session-Verzeichnisse weg, wenn sie leer sind; vorher blieb das Temp-Verzeichnis stehen.
+- **Eval-Grader `nennt-die-kette`** (`project-setup`) prüft die Reihenfolge settings, structure, audit, rules mit 1.500 statt 600 Zeichen Abstand. Das alte Fenster stammte aus der Dreierkette; seit Schritt 3 und 3a zwischen structure und rules stehen, fiel eine inhaltlich richtige Liste daran durch, auch am unveränderten Stand 0.27.1 (0,733 in drei Läufen).
+
 ## 0.27.1
 
 Nur Metadaten, kein Skill geändert.

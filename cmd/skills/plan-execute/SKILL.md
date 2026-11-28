@@ -1,6 +1,6 @@
 ---
 name: plan-execute
-description: Setzt den freigegebenen Plan vollständig um, verifiziert jeden Schritt gegen ein beobachtbares Kriterium, korrigiert Abweichungen selbstständig, hält bei einem Fund ausserhalb des Plans oder einer Klassifikator-Blockade an und fragt nach, und berichtet am Ende. Für Auto mode nach dem Verlassen des Plan-Modus gedacht.
+description: Setzt den freigegebenen Plan vollständig um, verifiziert jeden Schritt gegen ein beobachtbares Kriterium, korrigiert Abweichungen selbstständig, hält bei einem Fund ausserhalb des Plans oder einer Klassifikator-Blockade an und fragt nach, und berichtet am Ende. Verlässt den Plan-Modus selbst; Zielmodus ist Auto mode. Große Pläne führt es in einer Fortschrittsdatei und lässt sie am Ende unabhängig prüfen.
 argument-hint: "[optionaler Hinweis zur Ausführung]"
 disable-model-invocation: true
 ---

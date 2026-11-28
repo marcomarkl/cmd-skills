@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: Verdichtet den laufenden Arbeitsstand in eine kurze Übergabedatei, damit ein frisches Fenster ohne den bisherigen Verlauf weiterarbeiten kann. Belegt den Stand am beobachteten Projektzustand statt am Gedächtnis, nennt uncommittete, ungetestete und nebenläufige Stände ausdrücklich und hält in einem eigenen Abschnitt fest, was aus dem gekürzten Kontext nicht mehr rekonstruierbar war. Schreibt nur die Übergabedatei und, falls sie untrackt ist, vorher deren .bak-Kopie, und arbeitet danach nicht weiter. Gedacht, wenn das Kontextfenster knapp wird.
+description: Verdichtet den laufenden Arbeitsstand in eine kurze Übergabedatei, damit ein frisches Fenster ohne den bisherigen Verlauf weiterarbeiten kann. Belegt den Stand am beobachteten Projektzustand statt am Gedächtnis, nennt uncommittete, ungetestete und nebenläufige Stände ausdrücklich und hält in einem eigenen Abschnitt fest, was aus dem gekürzten Kontext nicht mehr rekonstruierbar war. Schreibt nur die Übergabedatei, sichert eine untrackte vor dem vollständigen Neuschreiben als .bak-Kopie und arbeitet danach nicht weiter. Gedacht, wenn das Kontextfenster knapp wird.
 argument-hint: "[optionaler Fokus]"
 disable-model-invocation: true
 ---

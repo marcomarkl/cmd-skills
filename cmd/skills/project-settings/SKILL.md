@@ -52,9 +52,9 @@ Rückweg je Datei: Für eine getrackte Datei nennst du `git restore <datei>`. Ei
 Angelegt, geändert, übersprungen, abgelehnt, je mit Rückweg; Geräumtes als eigener Punkt „Entfernt" mit Grund. Dazu fünf Punkte, die sonst als Fehler missverstanden werden:
 
 - Die allow-Regeln greifen erst, nachdem der Workspace-Trust-Dialog für diesen Ordner angenommen wurde. `deny` und `ask` wirken sofort.
-- Die deny-Liste schützt das Read-Tool, nicht die Shell; die `Bash(cat …)`-Einträge decken den naheliegendsten Umweg ab, nicht alle.
+- Die Read-deny-Regeln decken auch Shell-Befehle, die Claude Code als Dateizugriff erkennt (`cat`, `head`, `tail`, `sed`, `tee`, Umleitungen), aber nicht `grep -r` oder Skripte, die Dateien selbst öffnen.
 - `git restore` und `git checkout --` laufen bewusst ungefragt, obwohl sie uncommittete Arbeit löschen.
-- Hast du `.claude/settings.json` in diesem Lauf neu angelegt, greift der Zeitanker voraussichtlich erst nach `/hooks` oder in einer neuen Session: Der Settings-Watcher beobachtet nur Verzeichnisse, die beim Sessionstart schon eine Settings-Datei hatten. Bleibt der Zeitstempel aus, ist das zuerst ein Reload-Thema. Auch danach hängt seine Wirkung an der Maschine: Unter `disableAllHooks` oder einer managed-settings-Vorgabe, die Hooks unterbindet, steht der Wert da und bleibt stumm.
+- Die Wirkung des Zeitankers hängt an der Maschine: Unter `disableAllHooks` oder einer managed-settings-Vorgabe, die Hooks unterbindet, steht der Wert da und bleibt stumm.
 - Ein entfernter Kanonwert kommt beim nächsten Lauf zurück. Beim Hook fällt das zuerst auf, weil er in jedem Turn eine Zeile Kontext kostet. Wer den Zeitanker dauerhaft nicht will, nimmt ihn aus dem Kanon, nicht aus der Datei.
 
 Bei jedem Abbruch (Fehler, Ablehnung, Unterbrechung) gibst du dieselbe Bilanz: was geschrieben ist, was offen blieb, der Rückweg für das Geschriebene. Auf einem halb angewandten Zustand baust du nicht weiter; du hältst an und meldest ihn.

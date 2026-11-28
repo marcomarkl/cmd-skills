@@ -1,105 +1,144 @@
 # cmd-skills
 
-Ein Claude-Code-Plugin mit zwölf Skills in drei Familien: **Planen** (klären, reviewen, umsetzen), **Projekt einrichten** (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und **Session** (lernen, übergeben, wiederaufnehmen), plus dem Marketplace, über den es sich installieren lässt.
+Zwölf Skills für Claude Code in drei Familien: **Planen** (klären, reviewen, umsetzen), **Projekt einrichten** (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und **Session** (lernen, übergeben, wiederaufnehmen). Dazu kommt der Marketplace, über den sich das Plugin `cmd` installieren lässt.
 
-Das ist ein **persönliches Toolkit, öffentlich geteilt**: gebaut für meine eigene Arbeitsweise, aber ohne projektspezifische Annahmen — wer ähnlich arbeitet, kann es direkt nutzen oder als Vorlage nehmen.
+Das Toolkit ist für meine eigene Arbeitsweise gebaut und öffentlich geteilt. Wer ähnlich arbeitet, kann es direkt nutzen oder als Vorlage nehmen. An einer Stelle ist es ausdrücklich persönlich: Der Permission-Kanon von `project-settings` ist eine Entscheidung für meine Maschine (siehe unten).
 
-> **Sprache:** Die Skills sind **deutschsprachige Prompts**. Sie steuern Claude auf Deutsch und erwarten deutsche Antworten. Wer eine englische Fassung braucht, muss die `SKILL.md`-Dateien übersetzen.
+Die Skills sind **deutschsprachige Prompts**. Sie steuern Claude auf Deutsch, und auch ihre Referenzdateien und Ausgaben sind deutsch. Wer eine englische Fassung braucht, muss die Skills samt `references/` übersetzen.
 
-> **Modell:** Das Plugin ist für **Claude Opus 5.5** und **Claude Fable 5.2** ausgelegt. Beide sind mit der Eval-Suite gemessen, auf beiden steht jeder messbare Fall mindestens auf seinem Ausgangswert, und kein Skill setzt ein Modell: Sie laufen mit der Einstellung deiner Session. Wo die Prompting-Leitfäden der beiden Modelle sich widersprechen, ist die Formulierung gewählt, die für beide trägt. Für Sonnet, Haiku und ältere Modelle liegt **keine Messung** vor, deshalb auch keine Empfehlung. Die Einzelheiten stehen in [`cmd/README.md`](cmd/README.md) unter „Für welches Modell das gebaut ist“.
+## Voraussetzungen
+
+- Claude Code. Für die Installation über claude.ai ab Version 2.1.273, für die Installation in einem Schritt ab 2.1.275 (in der Sitzung) oder 2.1.292 (in der Shell).
+- git im Projekt wird empfohlen. Ohne Repo verschiebt `project-structure` nicht per `git mv`, und `git restore` fällt als Rückweg weg; die Skills sichern dann vorher als `.bak`.
+- Eine POSIX-Shell mit `date` für den Zeitanker-Hook, den `project-settings` einrichtet. Unter Windows und Linux ist er nicht geprüft; unter PowerShell ist `date` ein anderes Kommando. `jq` ist optional und dient nur dazu, den geschriebenen Hook zu prüfen.
 
 ## Installation
+
+Es gibt zwei Wege. Nutze einen davon, nicht beide: Sind beide aktiv, lädt Claude Code die lokal installierte Kopie, und die über claude.ai synchronisierte gilt als nicht geladen. Wer wechselt, entfernt die andere.
+
+### Über claude.ai
+
+1. Auf claude.ai **Customize > Plugins** öffnen, dann **Add > Add marketplace** und `marcomarkl/cmd-skills` eintragen.
+2. Das Plugin `cmd` hinzufügen.
+
+Claude Code lädt das Plugin danach als `cmd@synced`, in jeder Sitzung, in der du mit diesem claude.ai-Konto angemeldet bist. Im Tab **Installed** von `/plugin` steht es mit der Quelle `synced`. Nicht synchronisiert wird in Sitzungen mit API-Key oder mit `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` oder `apiKeyHelper`, unter `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, mit `--bare` oder `--safe-mode` und mit `--setting-sources` ohne `user`. Auf Team- und Enterprise-Plänen bestimmt ein Owner, ob Mitglieder eigene Marketplaces hinzufügen dürfen.
+
+Neue Fassungen holst du auf claude.ai beim Marketplace mit **Check for updates**, oder du schaltest dort **Sync automatically** ein. Ob claude.ai eine Änderung ohne neue Versionsnummer übernimmt, ist nicht belegt; dieses Repo erhöht die Nummer bei jeder Änderung.
+
+Entfernen: auf claude.ai im Menü des Plugins **Remove**. Nur in Claude Code abschalten geht mit `claude plugin disable cmd@synced`.
+
+### Über die Kommandozeile
+
+In einem Schritt, der Marketplace wird dabei mit angelegt:
+
+```bash
+claude plugin install cmd --marketplace marcomarkl/cmd-skills
+```
+
+In der Sitzung lautet derselbe Befehl `/plugin install cmd --marketplace marcomarkl/cmd-skills`; dort fragt Claude Code vor dem Anlegen des Marketplace nach. In zwei Schritten geht es auch:
 
 ```bash
 claude plugin marketplace add marcomarkl/cmd-skills
 claude plugin install cmd@marco-markl
 ```
 
-Oder in einer laufenden Session:
-
-```
-/plugin marketplace add marcomarkl/cmd-skills
-/plugin install cmd@marco-markl
-```
-
-Ab Claude Code 2.1.292 geht es auch in einem Schritt, der Marketplace wird dabei mit angelegt (in der Session ab 2.1.275 als `/plugin install cmd --marketplace marcomarkl/cmd-skills`):
-
-```bash
-claude plugin install cmd --marketplace marcomarkl/cmd-skills
-```
-
-**Ohne SSH-Schlüssel für GitHub:** Bei der Kurzform `owner/repo` klont Claude Code per SSH, sobald `ssh -T git@github.com` gelingt, sonst per HTTPS. Diesen Rückfall auf HTTPS hat laut Doku nur der Shell-Befehl, nicht `/plugin install` in der Session und nicht das Aktualisieren. Wer keinen Schlüssel bei GitHub hinterlegt hat, setzt deshalb vorher die Variable, die immer HTTPS erzwingt, etwa in der Shell-Konfiguration:
+Bei der Kurzform `owner/repo` prüft Claude Code zuerst, ob SSH zu GitHub funktioniert, und klont dann per SSH, sonst per HTTPS. Wer HTTPS erzwingen will, setzt vorher:
 
 ```bash
 export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1
 ```
 
-Aktualisieren braucht **zwei** Befehle — `marketplace update` allein legt die neue Version nur in den Cache und hebt die installierte Version nicht an:
+Aktualisieren geht in der Shell mit zwei Befehlen, in `/plugin` mit **Update marketplace** in einem:
 
 ```bash
-claude plugin marketplace update marco-markl   # neue Version holen
+claude plugin marketplace update marco-markl   # Marketplace holen
 claude plugin update cmd@marco-markl           # installierte Version anheben
 ```
 
-Danach `/reload-plugins` oder eine neue Session starten. **Automatisch aktualisiert wird nichts:** Für Marketplaces von Dritten wie diesen ist das Auto-Update laut Doku standardmäßig aus. Wer es will, schaltet es in `/plugin` unter *Marketplaces* für `marco-markl` ein; sonst bleibt die installierte Version stehen, bis du die beiden Befehle oben ausführst. Neue Fassungen kommen nur mit einer neuen Versionsnummer an, siehe [`CHANGELOG.md`](CHANGELOG.md).
+Danach `/reload-plugins` oder eine neue Sitzung. Das automatische Update ist für Marketplaces wie diesen standardmäßig aus.
 
 Entfernen:
 
 ```bash
-claude plugin uninstall cmd@marco-markl        # Plugin entfernen
-claude plugin marketplace remove marco-markl   # Marketplace abmelden
+claude plugin uninstall cmd@marco-markl        # nur das Plugin
+claude plugin marketplace remove marco-markl   # Marketplace samt seinen Plugins
 ```
+
+## Wo die Skills laufen
+
+Die Skills sind für Claude Code geschrieben. Laut Doku laden die Skills eines Plugins auch im claude.ai-Chat und in Cowork. Sie setzen aber Werkzeuge von Claude Code voraus, etwa den Plan-Modus, Dateizugriff, git und die Projekt-Settings, und sind dort nicht geprüft.
 
 ## Die Skills
 
-Alle werden mit dem Namespace-Präfix aufgerufen und laden **nur auf deinen Aufruf hin**, nie automatisch.
+Alle werden mit dem Präfix `/cmd:` aufgerufen und laden nur auf deinen Aufruf hin, nie von selbst.
 
 | Aufruf | Kurz | Wann |
 |---|---|---|
-| `/cmd:plan-grill [vorhaben]` | Interviewt dich zum Vorhaben, löst die Entscheidungen auf (tragende einzeln, unabhängige als Runde) und legt sie als Plan an | am Anfang, wenn das Vorhaben unscharf ist |
-| `/cmd:plan-review [fokus]` | Reviewt den Plan in rotierenden Blickwinkeln und arbeitet Befunde ein | sobald ein Plan steht |
-| `/cmd:plan-execute [hinweis]` | Setzt den freigegebenen Plan um, jeden Schritt gegen ein beobachtbares Kriterium verifiziert | nach dem Plan-Modus |
-| `/cmd:project-setup` | Gibt die geordnete Aufrufliste der fünf Einrichtungs-Skills aus, je Schritt mit Argument, Vorbedingung und Abnahmekriterium; richtet selbst nichts ein | vor der Einrichtung eines Projekts |
-| `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon, samt Zeitanker-Hook | beim Einrichten eines Projekts |
+| `/cmd:plan-grill [vorhaben]` | Interviewt dich zum Vorhaben, klärt die Entscheidungen (tragende einzeln, unabhängige als Runde) und legt sie als Plan an | am Anfang, wenn das Vorhaben unscharf ist |
+| `/cmd:plan-review [fokus]` | Reviewt den Plan in wechselnden Blickwinkeln und arbeitet die Befunde ein | sobald ein Plan steht |
+| `/cmd:plan-execute [hinweis]` | Verlässt den Plan-Modus, setzt den Plan um und prüft jeden Schritt an einem beobachtbaren Kriterium | nach dem Review |
+| `/cmd:project-setup` | Gibt die geordnete Aufrufliste aus (Schritt 0 `git init` nur ohne Repo, die fünf Einrichtungs-Skills, Schritt 3a `plan-review` und `plan-execute` nach dem Audit), je Schritt mit Aufruf, Vorbedingung, angefasstem Bereich und Abnahmekriterium; richtet selbst nichts ein | vor der Einrichtung eines Projekts |
+| `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon samt Zeitanker-Hook und holt Auto-Memory-Einträge ins Projekt | beim Einrichten eines Projekts |
 | `/cmd:project-structure [fokus oder pfad]` | Bringt die Ablage auf einen belegten Kanon und schlägt projekteigene Skills, Subagents und Regeln vor | wenn die `CLAUDE.md` zuwächst |
-| `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die Prompting-Leitfäden und legt veraltetes Über-Prompting als Plan zur Entfernung vor | vor `project-rules`, und für jedes Projekt, das früher schon gehärtet wurde |
-| `/cmd:project-rules [pfad]` | Härtet eine `CLAUDE.md`/`AGENTS.md` mit zehn Disziplin-Katalogen | eigenständig, wenn die Projektregeln Pflege brauchen |
-| `/cmd:project-curate [pfad]` | Kuratiert die gehärtete Datei ohne Bedeutungsverlust: Floskeln und Redundanz raus, Format nach Inhalt, auslagerungsreife Blöcke markiert | direkt nach `project-rules` |
-| `/cmd:session-learn [fokus oder aufräumen]` | Wertet die Session aus und macht Learnings zu einem Plan, bevorzugt als Check statt Regelzeile | am Sessionende |
-| `/cmd:session-handoff [fokus]` | Verdichtet den Arbeitsstand in eine kurze `HANDOFF.md` fürs nächste Fenster | wenn der Kontext knapp wird |
-| `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei auf, prüft sie gegen den Projektstand und räumt sie nach Bestätigung weg | im neuen Fenster danach |
+| `/cmd:project-audit [fokus oder pfad]` | Prüft den projekteigenen Prompttext gegen die Prompting-Leitfäden und legt veraltetes Über-Prompting als Plan zur Entfernung vor | vor `project-rules` und für Projekte, die früher schon gehärtet wurden |
+| `/cmd:project-rules [pfad]` | Härtet eine `CLAUDE.md` oder `AGENTS.md` mit zehn Disziplin-Katalogen | wenn die Projektregeln Pflege brauchen |
+| `/cmd:project-curate [pfad]` | Kuratiert die gehärtete Datei ohne Bedeutungsverlust | direkt nach `project-rules` |
+| `/cmd:session-learn [fokus oder aufräumen]` | Wertet die Session aus und macht Learnings zu einem Plan, bevorzugt als Check statt als Regelzeile | am Ende einer Session |
+| `/cmd:session-handoff [fokus]` | Verdichtet den Arbeitsstand in eine kurze Übergabedatei fürs nächste Fenster | wenn der Kontext knapp wird |
+| `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei auf, prüft sie gegen das Projekt und räumt sie nach Bestätigung weg | im neuen Fenster danach |
 
-Die vollständige Referenz je Skill, mit allen Aufrufvarianten, Vorbedingungen, Freigaben und Randfällen, steht in **[`cmd/README.md`](cmd/README.md)** unter „Referenz je Skill“; dort auch die Pipeline und die Voraussetzungen.
+Die vollständige Referenz je Skill mit allen Aufrufvarianten, Vorbedingungen, Freigaben und Randfällen steht in [`cmd/README.md`](cmd/README.md).
 
-## Sicherheitshinweis
+## Was die Skills an deinem Projekt ändern
 
-`plan-execute` zielt auf Claude Codes **Auto mode**. Auto mode ist ein **Research Preview ohne Sicherheitsgarantie** — nutze ihn nur in einer isolierten Umgebung. Ohne Auto mode läuft der Skill ebenfalls, dann mit normalen Permission-Prompts.
+| Skill | Schreibt, ändert oder löscht | Freigabe |
+|---|---|---|
+| `plan-grill` | nur die Plandatei im Plan-Modus | nach Bestätigung der Schlussnotiz |
+| `plan-review` | die Plandatei | keine eigene |
+| `plan-execute` | was der Plan vorsieht; bei großen Plänen eine Fortschrittsdatei (`PLAN-FORTSCHRITT.md` oder am Ablage-Ort), die nicht in den Commit gehört | Freigabe des Plans; committet nicht ungefragt |
+| `project-setup` | nichts | keine |
+| `project-settings` | `.claude/settings.json` (Permissions, Hook); übernommene Auto-Memory-Einträge in die `CLAUDE.md` oder eine Repo-Datei; außerhalb des Projekts verschiebt es diese Einträge im Memory-Verzeichnis nach `imported/`; entfernt Altlasten früherer Fassungen | eine gesammelte Vorschau |
+| `project-structure` | verschiebt und benennt Dateien um (`git mv`, bei Aufteilung `git rm`), legt Ordner an, schreibt den Abschnitt `## Ablage` in die Regeldatei und legt eine `CLAUDE.md` an, wenn weder `CLAUDE.md` noch `AGENTS.md` existiert; vorgeschlagene Artefakte legt es nach Freigabe unter `.claude/` an | eine gesammelte Vorschau, für `.claude/` zusätzlich eine eigene Bestätigung |
+| `project-audit` | nur einen Plan | Wechsel in den Plan-Modus |
+| `project-rules` | genau eine Regeldatei, auf Angebot auch eine neue; sichert vorher | Zieldatei und Projektprofil bestätigen, Konflikte in einer Runde |
+| `project-curate` | dieselbe Regeldatei, verdichtend; sichert vorher | keine eigene |
+| `session-learn` | nur einen Plan | Wechsel in den Plan-Modus |
+| `session-handoff` | eine Übergabedatei | keine, der Aufruf ist die Freigabe |
+| `session-resume` | löscht die Übergabedatei | ausdrückliche Bestätigung |
 
-`project-settings` schreibt **Permission-Regeln**, darunter ein weit gefasstes `Read(//**)` mit einer deny-Liste für Schlüssel und Credentials. Dieser Kanon ist eine Entscheidung für meine Maschine und mein Arbeitsprofil, **keine allgemeine Empfehlung**. Lies `cmd/skills/project-settings/references/permission-kanon.md`, bevor du ihn übernimmst — dort steht zu jeder Regel, was sie leistet und was sie ausdrücklich nicht leistet.
+`plan-execute` zielt auf den **Auto mode** von Claude Code. Laut Doku senkt der Auto mode die Zahl der Rückfragen, garantiert aber keine Sicherheit. Ohne ihn läuft der Skill ebenfalls, dann mit den üblichen Rückfragen. Details stehen in [`cmd/README.md`](cmd/README.md) unter „Voraussetzungen für `plan-execute`“.
 
-Seit 0.21.0 setzt derselbe Skill zusätzlich einen **Hook**, und das ist eine andere Klasse als eine Permission-Regel: Eine Regel erlaubt etwas, ein Hook führt etwas aus, hier `date` bei **jeder** Nachricht in diesem Projekt. Er gibt dem Modell die Systemzeit, weil Claude Code von sich aus nur das Datum liefert und es beim Sessionstart festschreibt. Er liest nichts, schreibt nichts und geht nicht ins Netz; wer ihn dennoch nicht will, nimmt ihn aus dem Kanon, bevor er den Skill laufen lässt, denn aus der Datei entfernt holt ihn der nächste Lauf zurück.
+`project-settings` schreibt **Permission-Regeln**, darunter ein weit gefasstes `Read(//**)` mit einer deny-Liste für Schlüssel und Zugangsdaten. Dieser Kanon ist eine Entscheidung für meine Maschine und mein Arbeitsprofil, keine allgemeine Empfehlung. Lies [`permission-kanon.md`](cmd/skills/project-settings/references/permission-kanon.md), bevor du ihn übernimmst; dort steht zu jeder Regel, was sie leistet und was nicht.
 
-`project-settings` **entfernt Altlasten früherer Läufe**: den `SessionStart`-Hook und `.claude/skills/session-protocol/SKILL.md` des inzwischen gestrichenen Kommunikationsprotokolls (in Projekten, die vor Version 0.10.0 eingerichtet wurden), das dort sonst bei jedem Sessionstart weiterlädt — und seit 0.18.0 den Key `plansDirectory`, sofern er exakt auf `"./plans"` steht, wie ihn ein Lauf bis 0.17.0 gesetzt hat. Die `.gitignore`-Zeile geht nur zusammen mit diesem Key und nur, wenn `plans/` leer ist; den Ordner selbst fasst der Skill nie an, vorhandene Pläne bleiben liegen. Erkannt wird alles an einer festen Marke oder am exakten Wert, fremde `SessionStart`-Hooks und abweichende Werte bleiben stehen, und die Entfernung steht in derselben Vorschau wie alles andere. In einem Projekt ohne diese Spuren passiert nichts.
+Derselbe Skill richtet einen **Hook** ein. Eine Permission-Regel erlaubt etwas, ein Hook führt etwas aus, hier `date` bei jeder Nachricht in diesem Projekt. Er gibt dem Modell Datum und Uhrzeit des Rechners, liest nichts, schreibt nichts und geht nicht ins Netz. Wer ihn nicht will, nimmt ihn aus dem Kanon, bevor er den Skill laufen lässt, denn aus der Datei entfernt holt ihn der nächste Lauf zurück.
 
-`project-structure` **verschiebt und benennt Dateien um** — er bewegt Bestand in großem Umfang, wo die übrigen Skills schreiben. Er tut das erst nach einer gesammelten Freigabe, per `git mv` (die Historie bleibt erhalten), mit einem Verlagerungs-Register und einer Zeilenbilanz als Verlustnachweis, und er nennt den Rückweg je Datei. Ohne git-Repo ist der Umzug schlechter reversibel; der Skill sagt das und sichert dann jede Quelle vorher als `.bak`. Sieh dir die Vorschau an, bevor du freigibst.
+In Projekten, die mit älteren Fassungen eingerichtet wurden, räumt `project-settings` deren Reste weg. Was genau, steht in [`cmd/README.md`](cmd/README.md) unter „Wenn dein Projekt schon einmal gehärtet wurde“.
 
-`session-resume` **löscht die Übergabedatei**, und war sie untrackt, bekommst du sie nicht ersetzt. Auch `project-settings` entfernt Dateien (siehe oben), dort aber eine an fester Marke erkannte Altlast innerhalb der Gesamtvorschau; hier hängt die Löschung an einer einzelnen Ja-Nein-Frage zu einer Datei, die der Skill selbst als Übergabe eingestuft hat. Er tut es nur nach ausdrücklicher Bestätigung, nur für die eine Datei, die er vorher benannt hat, und er nennt den Rückweg je nach git-Lage. Lehnst du ab, bleibt sie liegen.
+## Modell
 
-## Hinweise zum Repo
+Die Skills sind für Claude Opus 5.5 und Claude Fable 5.2 ausgelegt und auf beiden mit der Eval-Suite gemessen (Stand 0.25.0). Kein Skill setzt ein Modell; sie laufen mit der Einstellung deiner Sitzung. Für andere Modelle liegt keine Messung vor. Die Zahlen stehen in [`DESIGN.md`](DESIGN.md).
 
-- Das Repo enthält ein committetes **`.claude/settings.json`** mit einem harmlosen Entwickler-Hook: Er erinnert nach Änderungen an ausgeliefertem Plugin-Inhalt unter `cmd/skills/` daran, die Version zu prüfen. Wer das Repo in Claude Code öffnet, bekommt diesen Hook mit. Er führt keine Änderungen aus, sondern gibt nur einen Hinweis aus.
-- `scripts/smoke.sh` startet **echte Modell-Läufe** und kostet entsprechend Tokens.
+## Repo klonen und mitentwickeln
+
+Wer das Repo in Claude Code öffnet, bekommt die committete `.claude/settings.json` mit:
+
+- zwei Hooks: einen `PostToolUse`-Hook, der nach Änderungen unter `cmd/skills/` daran erinnert, die Version zu prüfen (er braucht `jq`), und den Zeitanker als `UserPromptSubmit`-Hook;
+- `autoMemoryEnabled: false`;
+- breite allow-Regeln wie `Read(//**)`, `WebFetch(domain:*)` und `Bash(git *)`, die erst nach dem Workspace-Trust-Dialog greifen.
+
+`scripts/smoke.sh` startet echte Modell-Läufe und kostet Tokens. Die Eval-Suite und ihre Grenzen beschreibt [`cmd/evals/README.md`](cmd/evals/README.md); die Arbeitsregeln für dieses Repo stehen in [`CLAUDE.md`](CLAUDE.md).
 
 ## Weiterlesen
 
 | Datei | Inhalt |
 |---|---|
-| [`cmd/README.md`](cmd/README.md) | Referenz je Skill (Aufruf, Argument, Freigabe, Randfälle), Pipeline, Voraussetzungen |
-| [`DESIGN.md`](DESIGN.md) | Entwurfsnotizen: Stellschrauben, geprüfte und verworfene Ansätze |
-| [`CLAUDE.md`](CLAUDE.md) | Arbeitsregeln für die Weiterentwicklung in diesem Repo |
+| [`cmd/README.md`](cmd/README.md) | Referenz je Skill, Pipeline, Voraussetzungen |
+| [`DESIGN.md`](DESIGN.md) | Entwurfsnotizen, Messungen, verworfene Ansätze |
 | [`CHANGELOG.md`](CHANGELOG.md) | Versionshistorie |
 | [`examples/transcripts.md`](examples/transcripts.md) | Erwartete Ausgabeform der Skills |
+| [`cmd/evals/README.md`](cmd/evals/README.md) | Eval-Suite für die Weiterentwicklung |
+| [`CLAUDE.md`](CLAUDE.md) | Arbeitsregeln für dieses Repo |
 
 ## Lizenz
 
-[MIT](LICENSE) — © 2026 Marco Markl
+[MIT](LICENSE), © 2026 Marco Markl
