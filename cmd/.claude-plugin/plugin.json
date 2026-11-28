@@ -1,7 +1,7 @@
 {
   "name": "cmd",
-  "version": "0.27.0",
-  "description": "Persönliches Planungs-Toolkit: Vorhaben klären (plan-grill), Plan reviewen (plan-review), umsetzen (plan-execute), durch die Projekt-Einrichtung lotsen (project-setup), Projekt-Settings einrichten (project-settings), Projektablage strukturieren (project-structure), den projekteigenen Prompttext prüfen (project-audit), CLAUDE.md härten (project-rules), sie kuratieren (project-curate), aus der Session lernen (session-learn), den Arbeitsstand übergeben (session-handoff) und ihn im neuen Fenster wieder aufnehmen (session-resume).",
+  "version": "0.27.1",
+  "description": "Persönliches Planungs-Toolkit: Vorhaben klären (plan-grill), Plan reviewen (plan-review), umsetzen (plan-execute), Projekt-Einrichtung lotsen (project-setup), Settings einrichten (project-settings), Ablage strukturieren (project-structure), Prompttext prüfen (project-audit), CLAUDE.md härten (project-rules) und kuratieren (project-curate), aus der Session lernen (session-learn), Arbeitsstand übergeben (session-handoff) und im neuen Fenster aufnehmen (session-resume).",
   "author": { "name": "Marco Markl" },
   "homepage": "https://github.com/marcomarkl/cmd-skills#readme",
   "repository": "https://github.com/marcomarkl/cmd-skills",

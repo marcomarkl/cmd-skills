@@ -2,6 +2,13 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.27.1
+
+Nur Metadaten, kein Skill geändert.
+
+- **Die Plugin-Beschreibung ist auf 471 Zeichen gekürzt**, vorher 531, in `plugin.json` und `marketplace.json` gleich. claude.ai lehnt in der Marketplace-Übersicht Beschreibungen über 500 Zeichen ab („Plugin description must be at most 500 characters"). `claude plugin validate --strict` meldet diese Grenze nicht; sie fiel erst beim Hinzufügen des Marketplace auf claude.ai auf.
+- **Die Versionsnummer steigt**, damit claude.ai den neuen Stand sicher nachzieht.
+
 ## 0.27.0
 
 Die project- und session-Gruppe gegen die eingebauten Befehle von Claude Code geprüft und zwei session-Skills weiterentwickelt.
