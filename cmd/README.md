@@ -92,7 +92,7 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Fasst an: während des Interviews nichts. Danach genau eine Datei, den Plan.
 - Freigabe: zwei. Erst bestätigst du die Schlussnotiz, dann den Wechsel in den Plan-Modus, falls er nicht aktiv ist. `ExitPlanMode` ruft der Skill nicht auf; die Freigabe des Plans kommt erst vor `plan-execute`.
 - Ergebnis: eine Plandatei mit Context, globalen Vorgaben, nummerierten Schritten mit Kriterium (`automatisch` oder `manuell`, dazu `unabhängig`, wo ein Schritt parallel laufen kann), Entscheidungs-Ledger und den im Faktenvorlauf erhobenen Belegen, dazu die Schlussnotiz im Chat. Über die Kennung im Ledger nimmst du einzelne Entscheidungen später zurück.
-- Randfälle: Mit einem Werkzeug für Subagenten geht eine größere Faktensuche an einen Subagenten, und die Entscheidungen, die an keinem ausstehenden Fakt hängen, werden schon währenddessen gefragt; ohne das Werkzeug erhebt der Skill selbst.
+- Randfälle: Ist die Faktenerhebung lang und hängen Entscheidungen an keinem Fakt, darf der Skill die Erhebung einem Subagenten geben und diese Entscheidungen schon währenddessen fragen; in der Regel erhebt er selbst.
 
 ### /cmd:plan-review
 

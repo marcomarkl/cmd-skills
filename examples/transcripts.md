@@ -6,7 +6,7 @@ Dokumentiert die erwartete Form der Flows, die `scripts/smoke.sh` nicht erreicht
 
 ## plan-grill
 
-**Eröffnungszug** (was ein Einzelaufruf zeigt): Gegenstand in einem Satz wohlwollend wiedergegeben (Steelman), bei größerer Faktensuche der Start eines Subagenten dafür, dann die erste Frage — eine tragende Entscheidung allein oder eine nummerierte Runde voneinander unabhängiger, je mit Empfehlung und so formuliert, dass „ja" sie annimmt; bei abzählbaren Optionen via `AskUserQuestion`, sonst als Prosa. Keine Datei wird geschrieben.
+**Eröffnungszug** (was ein Einzelaufruf zeigt): die erhobenen Fakten kurz, der Gegenstand in einem Satz wohlwollend wiedergegeben (Steelman), dann die erste Frage — eine tragende Entscheidung allein oder eine nummerierte Runde voneinander unabhängiger, je mit Empfehlung und so formuliert, dass „ja" sie annimmt; bei abzählbaren Optionen via `AskUserQuestion`, sonst als Prosa. Keine Datei wird geschrieben.
 
 **Eine Runde** sieht so aus:
 

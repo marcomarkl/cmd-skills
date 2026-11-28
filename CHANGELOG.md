@@ -10,6 +10,9 @@ Die project- und session-Gruppe gegen die eingebauten Befehle von Claude Code ge
 - **`session-learn` routet nach der billigsten dauerhaften Form:** erst ein Test- oder Lint-Check, dann ein Hook oder eine Permission-Regel (nur als freigabepflichtiger Vorschlag), dann Skript oder Skill, dann `paths:`-Regel oder `references/`, zuletzt die Regeldatei.
 - **`session-learn aufräumen`** schlägt zusätzlich vor, Regeln zu streichen oder enger zu fassen, denen der Verlauf der Session widersprochen hat.
 - **`session-resume`** nimmt als Vorgabe des Nutzers nur, was die Übergabedatei ihm ausdrücklich zuschreibt; alles andere benennt es als Sicht der schreibenden Session.
+- **`plan-grill` erhebt Fakten selbst und darf einen Subagenten nehmen, statt es zu sollen.** In der skriptgesteuerten Abnahme delegierte Opus 5.5 unter beiden geprüften Bedingungen nie und erhob die Fakten günstig selbst; eine Pflicht wäre die stehende Delegationsanweisung, die Befundklasse M anmahnt.
+- **`plan-execute` hakt jeden Schritt sofort nach seiner Verifikation ab.** In der Abnahme hatte ein abgebrochener Lauf vier Schritte erledigt, aber keinen abgehakt; der Folgelauf erkannte das an den Dateien, die Fortschrittsdatei zeigte es nicht.
+- **Skriptgesteuerte Abnahme der plan-Kette** auf Opus 5.5 (17,62 US-Dollar): `plan-grill` mit Runde und „ja", Schlussnotiz mit Ledger, Plandatei mit globalen Vorgaben und markierten Kriterien; `plan-review` startete beim Plan mit 9 Schritten fünf parallele Prüfer (allein dieser Lauf 10,52 US-Dollar); `plan-execute` legte die Fortschrittsdatei an, setzte nach einem Abbruch beim ersten offenen Schritt fort und ließ am Ende einen frischen Prüfer alle acht Schritte bestätigen.
 - **Keine Eval-Messung der session-Skills**, die Suite hat für sie keinen Fall.
 
 ## 0.26.0
