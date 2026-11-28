@@ -13,16 +13,16 @@ Das Beispiel reviewt einen Plan, der einen Wetterdaten-Import von Polling auf We
 5. Fehlende Gegenprobe
 
 ## Ledger der eingearbeiteten Befunde
-| Kennung | Kurzbefund | Schwere | Planschritt |
-|---|---|---|---|
-| 1.1 | Die Reihenfolge der Anbieter stand im Ziel, aber in keinem Schritt | Hoch | 3 |
-| 1.2 | Kein Schritt schaltet das stündliche Polling auf sechs Stunden herunter | Blocker | 5, neu |
-| 2.1 | Bei gleichzeitiger Zustellung derselben Ereignis-ID war das Verhalten offen | Hoch | 4 |
-| 2.2 | Die Signaturprüfung fehlte für den Fall eines rotierten Schlüssels | Mittel | 4 |
-| 3.1 | Kein Rückweg, wenn der Webhook-Endpunkt in Produktion Fehler liefert | Blocker | 7, neu |
-| 3.2 | Der Rückweg für die Datenbankmigration war nicht benannt | Hoch | 6 |
-| 4.1 | Der Monitoring-Alarm auf „keine Daten seit 90 Minuten" schlägt nach der Umstellung fälschlich an | Mittel | 8, neu |
-| 5.1 | Kein Schritt belegt, dass nach der Umstellung dieselben Datensätze ankommen wie vorher | Hoch | 9, neu |
+| Kennung | Kurzbefund | Schwere | Blickwinkel | Planschritt |
+|---|---|---|---|---|
+| 1.1 | Die Reihenfolge der Anbieter stand im Ziel, aber in keinem Schritt | Hoch | Vollständigkeit | 3 |
+| 1.2 | Kein Schritt schaltet das stündliche Polling auf sechs Stunden herunter | Blocker | Vollständigkeit | 5, neu |
+| 2.1 | Bei gleichzeitiger Zustellung derselben Ereignis-ID war das Verhalten offen | Hoch | Annahmen und Randfälle | 4 |
+| 2.2 | Die Signaturprüfung fehlte für den Fall eines rotierten Schlüssels | Mittel | Annahmen und Randfälle | 4 |
+| 3.1 | Kein Rückweg, wenn der Webhook-Endpunkt in Produktion Fehler liefert | Blocker | Reversibilität | 7, neu |
+| 3.2 | Der Rückweg für die Datenbankmigration war nicht benannt | Hoch | Reversibilität | 6 |
+| 4.1 | Der Monitoring-Alarm auf „keine Daten seit 90 Minuten" schlägt nach der Umstellung fälschlich an | Mittel | Abhängige Stellen | 8, neu |
+| 5.1 | Kein Schritt belegt, dass nach der Umstellung dieselben Datensätze ankommen wie vorher | Hoch | Fehlende Gegenprobe | 9, neu |
 
 ## Verworfen, mit Begründung
 - Runde 1: „Der Plan nennt keine Testabdeckung" — der Plan verweist auf die bestehende Suite, eine Zahl wäre hier keine Verbesserung.

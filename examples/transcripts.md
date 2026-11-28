@@ -6,7 +6,15 @@ Dokumentiert die erwartete Form der Flows, die `scripts/smoke.sh` nicht erreicht
 
 ## plan-grill
 
-**Eröffnungszug** (was ein Einzelaufruf zeigt): Gegenstand in einem Satz wohlwollend wiedergegeben (Steelman) plus **genau eine** offene Frage — bei abzählbaren Optionen via `AskUserQuestion`, sonst als Prosa. Keine Datei wird geschrieben.
+**Eröffnungszug** (was ein Einzelaufruf zeigt): Gegenstand in einem Satz wohlwollend wiedergegeben (Steelman), bei größerer Faktensuche der Start eines Subagenten dafür, dann die erste Frage — eine tragende Entscheidung allein oder eine nummerierte Runde voneinander unabhängiger, je mit Empfehlung und so formuliert, dass „ja" sie annimmt; bei abzählbaren Optionen via `AskUserQuestion`, sonst als Prosa. Keine Datei wird geschrieben.
+
+**Eine Runde** sieht so aus:
+
+```
+1. <Entscheidung> — hängt daran: <…>. Optionen: a) … b) …. Empfehlung: a, weil …
+2. <Entscheidung> — … Empfehlung: b, weil …
+„ja" übernimmt alle Empfehlungen; sonst etwa „2: a".
+```
 
 **Schlussnotiz** (nach erschöpften Entscheidungen), als Chat-Notiz —
 
@@ -20,7 +28,7 @@ Offen: <noch im Plan zu klären>
 ```
 Danach die Bitte um Bestätigung des gemeinsamen Verständnisses — und hier endet der Zug. Rücknahme per Kennung: „nimm Entscheidung 2 zurück".
 
-**Nach der Bestätigung** — der zweite und letzte Schreibzug: Ist der Plan-Modus nicht aktiv, wird zuerst `EnterPlanMode` angeboten; ist er aktiv, entfällt das. Dann entsteht die Plandatei mit **Context** (Ziel und Anlass), den zu Umsetzungsschritten ausgeformten Vorgaben, dem **Entscheidungs-Ledger** als eigenem Abschnitt und den **Belegen aus dem Faktenvorlauf** samt Quelle, dazu die offenen Punkte. Abschließend der Verweis auf `plan-review`; `ExitPlanMode` wird nicht aufgerufen, die Freigabe kommt erst vor `plan-execute`. Umgesetzt wird nichts — auch nicht auf Bitte.
+**Nach der Bestätigung** — der zweite und letzte Schreibzug: Ist der Plan-Modus nicht aktiv, wird zuerst `EnterPlanMode` angeboten; ist er aktiv, entfällt das. Dann entsteht die Plandatei mit **Context** (Ziel und Anlass), den **globalen Vorgaben**, nummerierten Schritten mit Kriterium (`automatisch`/`manuell`, dazu `unabhängig`, wo parallel möglich), dem **Entscheidungs-Ledger** als eigenem Abschnitt und den **Belegen aus dem Faktenvorlauf** samt Quelle, dazu die offenen Punkte. Abschließend der Verweis auf `plan-review`; `ExitPlanMode` wird nicht aufgerufen, die Freigabe kommt erst vor `plan-execute`. Umgesetzt wird nichts — auch nicht auf Bitte.
 
 ## plan-review
 
@@ -31,18 +39,33 @@ Danach die Bitte um Bestätigung des gemeinsamen Verständnisses — und hier en
 ```
 Blickwinkel (Reihenfolge): 1. … 2. … 3. …
 Ledger:
-  2.3  <Kurzbefund>  [Schwere]  → <betroffener Planschritt>
+  2.3  <Kurzbefund>  [Schwere]  <Blickwinkel>  → <betroffener Planschritt>
   …
 Verworfen: <Befund> — <Ein-Satz-Begründung>
 Status: Blickwinkel erschöpft, N Runden
 ```
-Der Plan selbst wurde in den Runden direkt geändert. Rücknahme per Kennung: „nimm Änderung 2.3 zurück".
+Der Plan selbst wurde in den Runden direkt geändert. Rücknahme per Kennung: „nimm Änderung 2.3 zurück". Danach der Verweis auf `plan-execute`.
+
+**Großer Plan** (mehr als sechs Schritte): Runde 1 startet drei bis fünf lesende Prüfer parallel, je ein Blickwinkel; ihre Befunde tragen alle die Rundenkennung 1.n, eingearbeitet vom Hauptagenten.
 
 ## plan-execute
 
 **Eröffnungszug:** ruft `ExitPlanMode` auf, um den freigegebenen Plan umzusetzen; ohne freigegebenen Plan die Bitte, erst einen bereitzustellen.
 
-**Abschlussbericht** (Chat-Notiz, nach Umsetzung): je Planschritt was umgesetzt und **womit verifiziert** (beobachtetes Kriterium + Ergebnis); aufgetretene Abweichungen samt Korrektur; Klassifikator-Blockaden und Reaktion; substanzielle Funde außerhalb des Plans und Nutzer-Entscheid; offene Blocker; abschließend der Commit-Status plus Angebot und nächster Schritt.
+**Großer Plan:** vor dem ersten Schritt die Fortschrittsdatei (`PLAN-FORTSCHRITT.md` oder am Wissensort der Ablage):
+
+```
+# Fortschritt: <Planpfad>
+Start: <Zeitpunkt> · Start-Commit: <hash>
+- [x] 1 <Titel> · Kriterium: <…> · Ergebnis: <…>
+- [ ] 2 <Titel> · Kriterium: <…> · Ergebnis:
+## Abweichungen
+## Blocker
+```
+
+Nach dem letzten Schritt der Endprüfer mit frischem Kontext: je Schritt bestanden / nicht bestanden / nicht prüfbar, mit Beleg.
+
+**Abschlussbericht** (Chat-Notiz, nach Umsetzung): je Planschritt was umgesetzt und **womit verifiziert** (beobachtetes Kriterium + Ergebnis); aufgetretene Abweichungen samt Korrektur; Klassifikator-Blockaden und Reaktion; substanzielle Funde außerhalb des Plans und Nutzer-Entscheid; offene Blocker; bei großen Plänen das Ergebnis der Endprüfung und der Pfad der Fortschrittsdatei samt Löschangebot; abschließend der Commit-Status plus Angebot und nächster Schritt.
 
 ## project-setup
 

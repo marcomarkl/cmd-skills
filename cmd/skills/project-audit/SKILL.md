@@ -66,7 +66,7 @@ Vor dem Plan prüfst du jeden Befund einzeln mit dem stärksten Gegenargument:
 
 ## Schritt 4 — Plan erzeugen, oder ehrlich leer bleiben
 
-Fasse die belastbaren Befunde in einen Plan, ohne dir die Liste vorher bestätigen zu lassen — die inhaltliche Kontrolle liegt am Plan, nicht davor, und über die Kennung nimmt der Nutzer jeden Befund einzeln zurück. Je Befund: stabile Kennung, Datei und Zeile, Wortlaut, Klasse mit Beleg, vorgeschlagene Fassung, Schwere.
+Fasse die belastbaren Befunde in einen Plan, ohne dir die Liste vorher bestätigen zu lassen — die inhaltliche Kontrolle liegt am Plan, nicht davor, und über die Kennung nimmt der Nutzer jeden Befund einzeln zurück. Je Befund: stabile Kennung, Datei und Zeile, Wortlaut, Klasse mit Beleg, vorgeschlagene Fassung, Schwere. Die Umsetzungsschritte tragen je ein Kriterium, markiert als `automatisch` oder `manuell`, und den Vermerk `unabhängig`, wo ein Schritt keine Datei eines anderen berührt; `plan-execute` liest diese Marken.
 
 Ist der Plan-Modus nicht aktiv, ruf `EnterPlanMode` auf und warte die Zustimmung ab, denn `plan-review` und `plan-execute` arbeiten auf dem Plan des Plan-Modus. `ExitPlanMode` rufst du nicht auf: Die Freigabe ist der Schritt, mit dem `plan-execute` beginnt, und kommt erst nach `plan-review`.
 

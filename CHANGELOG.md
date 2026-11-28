@@ -2,6 +2,18 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.26.0
+
+Die plan-Kette weiterentwickelt, mit Übernahmen aus Matt Pococks `grilling` und angepasst an die Claude-Code-Best-Practices, die Subagenten nur noch für Parallelarbeit, ausgabestarkes Rohmaterial und unabhängige Prüfung empfehlen.
+
+- **`plan-grill` fragt im gemischten Takt.** Eine Entscheidung, an der eine andere offene hängt, kommt weiter allein; voneinander unabhängige derselben Stufe kommen als nummerierte Runde von höchstens vier. Jede Frage ist so formuliert, dass „ja" die Empfehlung annimmt, in einer Runde alle.
+- **`plan-grill` kann die Faktensuche an einen Subagenten geben** und fragt währenddessen schon die Entscheidungen, die an keinem ausstehenden Fakt hängen. Ohne Subagent-Werkzeug läuft der Vorlauf wie bisher.
+- **Die Plandatei trägt neue Blöcke:** „Globale Vorgaben", je Schritt ein Kriterium, markiert als `automatisch` oder `manuell`, und den Vermerk `unabhängig`, wo ein Schritt parallel laufen kann; Schritte halten Entscheidungen fest, keinen Code. `project-audit` und `session-learn` schreiben ihre Pläne mit denselben Marken.
+- **`plan-review` setzt bei großen Plänen parallele Prüfer ein.** Ab mehr als sechs Schritten prüfen in Runde 1 drei bis fünf lesende Prüfer mit frischem Kontext je einen Blickwinkel; bewertet und eingearbeitet wird weiter nur vom Hauptagenten. Das Ledger führt den Blickwinkel je Befund.
+- **`plan-execute` führt große Pläne in einer Fortschrittsdatei** (`PLAN-FORTSCHRITT.md` oder am Wissensort der Ablage), setzt nach einem Abbruch beim ersten offenen Schritt fort und lässt am Ende einen Prüfer mit frischem Kontext jedes Kriterium am Projektzustand nachprüfen. Umgesetzt wird weiter im Hauptkontext; nur als `unabhängig` markierte Schritte dürfen parallel an Subagenten gehen. Die Fortschrittsdatei gehört nicht in den Commit.
+- **`session-handoff` und `session-resume` kennen die Fortschrittsdatei**: Die Übergabe verweist auf sie, die Aufnahme liest sie vor der Übergabe-Prosa und nimmt sie als den genaueren Stand.
+- **Keine Eval-Messung.** Für die plan-Skills hat die Suite keinen Fall. Belegt sind `validate` und die Headless-Äste; die Abnahme über interaktive Sitzungen steht aus.
+
 ## 0.25.0
 
 Alle zwölf Skills für Claude Opus 5.5 und Claude Fable 5.2 überarbeitet, ohne geänderten Ablauf. Grundlage sind die Prompting-Leitfäden beider Modelle und die Claude-Code-Seiten `best-practices`, `skills`, `tools-reference` und `memory`, am 28. November 2026 im Wortlaut gelesen. Gemessen gegen Claude Code 2.1.331 auf beiden Modellen, vorher und nachher.

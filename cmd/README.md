@@ -16,9 +16,9 @@ Die übrigen Wege, Aktualisieren, Auto-Update und Installieren ohne SSH-Schlüss
 
 | Aufruf | Was er tut | Wann |
 |---|---|---|
-| `/cmd:plan-grill [vorhaben]` | Interviewt dich zu einem Vorhaben, löst die Entscheidungen einzeln in Abhängigkeits- und Tragweitenreihenfolge auf, protokolliert sie revidierbar und legt sie nach deiner Bestätigung als Plan an. | **Am Anfang**, wenn das Vorhaben noch unscharf ist. |
-| `/cmd:plan-review [fokus]` | Reviewt den zuletzt erstellten Plan in rotierenden Blickwinkeln und arbeitet die belastbaren Befunde direkt ein. | Sobald ein Plan steht — von `plan-grill` oder `/plan` —, bevor du freigibst. |
-| `/cmd:plan-execute [hinweis]` | Setzt den freigegebenen Plan vollständig um und verifiziert jeden Schritt gegen ein beobachtbares Kriterium; hält bei einem Fund außerhalb des Plans oder einer Klassifikator-Blockade an und fragt nach. | **Nach** dem Verlassen des Plan-Modus. |
+| `/cmd:plan-grill [vorhaben]` | Interviewt dich zu einem Vorhaben, löst die Entscheidungen in Abhängigkeits- und Tragweitenreihenfolge auf (tragende einzeln, unabhängige als Runde, „ja“ nimmt die Empfehlung an), protokolliert sie revidierbar und legt sie nach deiner Bestätigung als Plan an. | **Am Anfang**, wenn das Vorhaben noch unscharf ist. |
+| `/cmd:plan-review [fokus]` | Reviewt den zuletzt erstellten Plan in rotierenden Blickwinkeln, bei großen Plänen in Runde 1 mit parallelen Prüfern, und arbeitet die belastbaren Befunde direkt ein. | Sobald ein Plan steht — von `plan-grill` oder `/plan` —, bevor du freigibst. |
+| `/cmd:plan-execute [hinweis]` | Setzt den freigegebenen Plan vollständig um und verifiziert jeden Schritt gegen ein beobachtbares Kriterium; große Pläne führt er in einer Fortschrittsdatei und lässt sie am Ende unabhängig prüfen; hält bei einem Fund außerhalb des Plans oder einer Klassifikator-Blockade an und fragt nach. | **Nach** dem Verlassen des Plan-Modus. |
 | `/cmd:project-setup` | Erhebt vier Fakten am Projekt und gibt die geordnete Aufrufliste der fünf Einrichtungs-Skills aus, je Schritt mit Argument, Vorbedingung und Abnahmekriterium. Richtet selbst nichts ein. | **Zuerst**, bevor du die fünf einrichtenden `project-`Skills fährst. |
 | `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon, entdoppelt die Permission-Listen und legt den Zeitanker-Hook. | **Einmal** beim Einrichten eines Projekts, danach bei Bedarf erneut. |
 | `/cmd:project-structure [fokus oder pfad]` | Bringt die Ablage auf einen belegten Kanon, sammelt Streudateien ein und schlägt projekteigene Skills, Subagents und `paths:`-Regeln vor, Subagents entlang eines Delegations-Maßstabs. Verschiebt nur mit Verlagerungs-Register und Verlustnachweis. | Wenn die `CLAUDE.md` zuwächst oder Wissen verstreut liegt. |
@@ -91,8 +91,8 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Vorbedingung: keine.
 - Fasst an: während des Interviews nichts. Danach genau eine Datei, den Plan.
 - Freigabe: zwei. Erst bestätigst du die Schlussnotiz, dann den Wechsel in den Plan-Modus, falls er nicht aktiv ist. `ExitPlanMode` ruft der Skill nicht auf; die Freigabe des Plans kommt erst vor `plan-execute`.
-- Ergebnis: eine Plandatei mit Context, ausgeformten Vorgaben, Entscheidungs-Ledger und den im Faktenvorlauf erhobenen Belegen, dazu die Schlussnotiz im Chat. Über die Kennung im Ledger nimmst du einzelne Entscheidungen später zurück.
-- Randfälle: keine besonderen.
+- Ergebnis: eine Plandatei mit Context, globalen Vorgaben, nummerierten Schritten mit Kriterium (`automatisch` oder `manuell`, dazu `unabhängig`, wo ein Schritt parallel laufen kann), Entscheidungs-Ledger und den im Faktenvorlauf erhobenen Belegen, dazu die Schlussnotiz im Chat. Über die Kennung im Ledger nimmst du einzelne Entscheidungen später zurück.
+- Randfälle: Mit einem Werkzeug für Subagenten geht eine größere Faktensuche an einen Subagenten, und die Entscheidungen, die an keinem ausstehenden Fakt hängen, werden schon währenddessen gefragt; ohne das Werkzeug erhebt der Skill selbst.
 
 ### /cmd:plan-review
 
@@ -101,18 +101,18 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Vorbedingung: ein Plan existiert, aus `plan-grill`, aus `/plan` oder selbst geschrieben.
 - Fasst an: den Plan. Quell- und Projektdateien bleiben unberührt.
 - Freigabe: keine. Der Skill läuft in Runden, bis die Blickwinkel erschöpft sind.
-- Ergebnis: der überarbeitete Plan ersetzt den alten, dazu eine Schlussnotiz mit den genutzten Blickwinkeln, dem Ledger der eingearbeiteten Befunde und den verworfenen samt Begründung.
+- Ergebnis: der überarbeitete Plan ersetzt den alten, dazu eine Schlussnotiz mit den genutzten Blickwinkeln, dem Ledger der eingearbeiteten Befunde (je mit Blickwinkel) und den verworfenen samt Begründung, und dem Verweis auf `plan-execute`.
 - Randfälle: Stammt der Plan nicht aus `plan-grill`, stellt der Plan-Modus vorher seine Freigabefrage. Die lehnst du ab und rufst den Skill auf; freigegeben wird erst vor `plan-execute`.
 
 ### /cmd:plan-execute
 
 - Aufruf: `/cmd:plan-execute` · `/cmd:plan-execute zuerst die Migration, dann die Tests`
-- Argument: ein Hinweis zur Ausführung. Leer arbeitet der Skill allein nach dem Plan.
+- Argument: ein Hinweis zur Ausführung; `gross` oder `klein` überstimmt die Plangröße. Leer arbeitet der Skill allein nach dem Plan.
 - Vorbedingung: ein über `ExitPlanMode` freigegebener Plan. Auto mode ist der Zielmodus, aber keine Bedingung; ohne ihn kommen Permission-Prompts.
 - Fasst an: was der Plan vorsieht.
 - Freigabe: der Skill hält an und fragt, wenn er einen substanziellen Fund außerhalb des Plans macht oder der Sicherheitsklassifikator eine Aktion blockiert. Abweichungen innerhalb eines Planschritts korrigiert er selbst.
 - Ergebnis: der umgesetzte Plan, dazu ein Abschlussbericht mit dem Verifikationskriterium je Schritt, den Abweichungen samt Ursache und etwaigen offenen Blockern. Committet wird nicht ungefragt.
-- Randfälle: keine besonderen.
+- Randfälle: Ein großer Plan (mehr als sechs Schritte oder mehr als zehn Dateien) bekommt eine Fortschrittsdatei am Wissensort der Ablage oder als `PLAN-FORTSCHRITT.md` im Projektroot; liegt sie beim Start schon vor, setzt der Skill beim ersten offenen Schritt fort. Am Ende prüft ein Prüfer mit frischem Kontext jedes Kriterium am Projektzustand. Die Datei gehört nicht in den Commit; der Bericht nennt sie und bietet an, sie zu löschen. Schritte mit dem Vermerk `unabhängig` können parallel an Subagenten gehen, alle übrigen setzt der Skill selbst um.
 
 ### /cmd:project-setup
 
@@ -202,7 +202,7 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Fasst an: zunächst nichts, er liest und prüft. Gelöscht wird die Übergabedatei nur nach ausdrücklicher Bestätigung, mit einem einzelnen `rm` auf genau den genannten Pfad.
 - Freigabe: eine, die Löschfrage am Ende. Ohne Antwort bleibt die Datei liegen und steht als offener Punkt.
 - Ergebnis: eine Arbeitsliste als Chat-Notiz, mit dem ersten Schritt konkret ausformuliert, dem Alter der Übergabe und jeder Abweichung zwischen Datei und Projektzustand. Den Abschnitt „Unsicher“ greift er Punkt für Punkt auf.
-- Randfälle: Findet er keine Übergabedatei, sagt er das und endet, statt eine aus git zu rekonstruieren. Bei mehreren Kandidaten nennt er alle mit Pfad und Datum und wählt keinen. Dateien auf `.bak` sind keine Kandidaten. Verweist die Übergabe auf eine Plandatei, liest er den Plan und schlägt `plan-execute` vor.
+- Randfälle: Findet er keine Übergabedatei, sagt er das und endet, statt eine aus git zu rekonstruieren. Bei mehreren Kandidaten nennt er alle mit Pfad und Datum und wählt keinen. Dateien auf `.bak` sind keine Kandidaten. Verweist die Übergabe auf eine Plandatei oder eine Fortschrittsdatei, liest er beide; die Fortschrittsdatei gilt als der genauere Stand, und er schlägt `plan-execute` vor.
 
 ## Für welches Modell das gebaut ist
 

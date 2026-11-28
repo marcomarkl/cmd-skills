@@ -59,7 +59,7 @@ run() {
   fi
 }
 
-# grill: Steelman + genau eine Frage. Der Skill SCHREIBT seit 0.8.0 am Ende die
+# grill: Steelman + erste Frage oder Runde (seit 0.26.0 gemischter Takt). Der Skill SCHREIBT seit 0.8.0 am Ende die
 # Plandatei — dieser Pfad wird headless nicht erreicht, weil er die Bestaetigung der
 # Schlussnotiz voraussetzt, die ein "-p"-Lauf nicht liefert (wie bei session-handoff).
 run "plan-grill"   "/cmd:plan-grill Beispiel: soll ich Feature X bauen" "steelman|wohlwollend|\\?"

@@ -56,7 +56,7 @@ Alle werden mit dem Namespace-Präfix aufgerufen und laden **nur auf deinen Aufr
 
 | Aufruf | Kurz | Wann |
 |---|---|---|
-| `/cmd:plan-grill [vorhaben]` | Interviewt dich zum Vorhaben, löst die Entscheidungen einzeln auf und legt sie als Plan an | am Anfang, wenn das Vorhaben unscharf ist |
+| `/cmd:plan-grill [vorhaben]` | Interviewt dich zum Vorhaben, löst die Entscheidungen auf (tragende einzeln, unabhängige als Runde) und legt sie als Plan an | am Anfang, wenn das Vorhaben unscharf ist |
 | `/cmd:plan-review [fokus]` | Reviewt den Plan in rotierenden Blickwinkeln und arbeitet Befunde ein | sobald ein Plan steht |
 | `/cmd:plan-execute [hinweis]` | Setzt den freigegebenen Plan um, jeden Schritt gegen ein beobachtbares Kriterium verifiziert | nach dem Plan-Modus |
 | `/cmd:project-setup` | Gibt die geordnete Aufrufliste der fünf Einrichtungs-Skills aus, je Schritt mit Argument, Vorbedingung und Abnahmekriterium; richtet selbst nichts ein | vor der Einrichtung eines Projekts |

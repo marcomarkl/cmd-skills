@@ -33,7 +33,7 @@ Das ist der Kern. Die Datei hat eine Session unter Kontextnot geschrieben; sie k
 
 Benenne jede Abweichung zwischen Datei und Wirklichkeit, statt sie zu glätten; findest du keine, sag auch das.
 
-Verweist die Datei auf eine Plandatei (der Normalfall, wenn die Arbeit mitten in der Umsetzung abbrach), lies sie und nenne sie als Quelle. Den Plan-Modus wechselst du nicht; du schlägst `/cmd:plan-execute` als nächsten Schritt vor. Ist die Datei offensichtlich veraltet, etwa weil der Commit-Stand weit zurückliegt oder genannte Dateien fehlen, legst du das als Befund vor.
+Verweist die Datei auf eine Plandatei oder eine Fortschrittsdatei von `plan-execute` (der Normalfall, wenn die Arbeit mitten in der Umsetzung abbrach), lies beide vor der Übergabe-Prosa und nenne sie als Quelle: Die Fortschrittsdatei zeigt am Häkchen, welcher Schritt verifiziert ist, und widerspricht sie der Übergabe, gilt sie als der genauere Stand. Ihr erster offener Schritt ist dann der erste Punkt der Arbeitsliste. Den Plan-Modus wechselst du nicht; du schlägst `/cmd:plan-execute` als nächsten Schritt vor. Ist die Datei offensichtlich veraltet, etwa weil der Commit-Stand weit zurückliegt oder genannte Dateien fehlen, legst du das als Befund vor.
 
 ## Schritt 3: übergeben und nach dem Aufräumen fragen
 
