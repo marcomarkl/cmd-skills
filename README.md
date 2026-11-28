@@ -1,6 +1,6 @@
 # cmd-skills
 
-Zwölf Skills für Claude Code in drei Familien: **Planen** (klären, reviewen, umsetzen), **Projekt einrichten** (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und **Session** (lernen, übergeben, wiederaufnehmen). Dazu kommt der Marketplace, über den sich das Plugin `cmd` installieren lässt.
+Dreizehn Skills für Claude Code in drei Familien: **Planen** (klären, reviewen, umsetzen, unter einem Goal umsetzen), **Projekt einrichten** (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und **Session** (lernen, übergeben, wiederaufnehmen). Dazu kommt der Marketplace, über den sich das Plugin `cmd` installieren lässt.
 
 Das Toolkit ist für meine eigene Arbeitsweise gebaut und öffentlich geteilt. Wer ähnlich arbeitet, kann es direkt nutzen oder als Vorlage nehmen. An einer Stelle ist es ausdrücklich persönlich: Der Permission-Kanon von `project-settings` ist eine Entscheidung für meine Maschine (siehe unten).
 
@@ -77,6 +77,7 @@ Alle werden mit dem Präfix `/cmd:` aufgerufen und laden nur auf deinen Aufruf h
 | `/cmd:plan-grill [vorhaben]` | Interviewt dich zum Vorhaben, klärt die Entscheidungen (tragende einzeln, unabhängige als Runde) und legt sie als Plan an | am Anfang, wenn das Vorhaben unscharf ist |
 | `/cmd:plan-review [fokus]` | Reviewt den Plan in wechselnden Blickwinkeln und arbeitet die Befunde ein | sobald ein Plan steht |
 | `/cmd:plan-execute [hinweis]` | Verlässt den Plan-Modus, setzt den Plan um und prüft jeden Schritt an einem beobachtbaren Kriterium | nach dem Review |
+| `/cmd:plan-goal [hinweis]` | Setzt den Plan statt `plan-execute` unter einem `/goal` um, bis vor Schritte, die nur du erledigen kannst; rät ab, wenn sich das Ende nicht mit Befehlen prüfen lässt | nach dem Review, für lange Läufe ohne dich |
 | `/cmd:project-setup` | Gibt die geordnete Aufrufliste aus (Schritt 0 `git init` nur ohne Repo, die fünf Einrichtungs-Skills, Schritt 3a `plan-review` und `plan-execute` nach dem Audit), je Schritt mit Aufruf, Vorbedingung, angefasstem Bereich und Abnahmekriterium; richtet selbst nichts ein | vor der Einrichtung eines Projekts |
 | `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon samt Zeitanker-Hook und holt Auto-Memory-Einträge ins Projekt | beim Einrichten eines Projekts |
 | `/cmd:project-structure [fokus oder pfad]` | Bringt die Ablage auf einen belegten Kanon und schlägt projekteigene Skills, Subagents und Regeln vor | wenn die `CLAUDE.md` zuwächst |
@@ -96,6 +97,7 @@ Die vollständige Referenz je Skill mit allen Aufrufvarianten, Vorbedingungen, F
 | `plan-grill` | nur die Plandatei im Plan-Modus | nach Bestätigung der Schlussnotiz |
 | `plan-review` | die Plandatei | keine eigene |
 | `plan-execute` | was der Plan vorsieht; bei großen Plänen eine Fortschrittsdatei (`PLAN-FORTSCHRITT.md` oder am Ablage-Ort), die nicht in den Commit gehört | Freigabe des Plans; committet nicht ungefragt |
+| `plan-goal` | was der Plan bis zum ersten Schritt vorsieht, den nur du erledigen kannst; immer eine Fortschrittsdatei wie bei `plan-execute`; setzt ein Sitzungsziel mit `/goal` | Freigabe des Plans, auf dem Weg über das Werkzeug SetGoal zusätzlich ein Dialog; committet nicht ungefragt |
 | `project-setup` | nichts | keine |
 | `project-settings` | `.claude/settings.json` (Permissions, Hook); übernommene Auto-Memory-Einträge in die `CLAUDE.md` oder eine Repo-Datei; außerhalb des Projekts verschiebt es diese Einträge im Memory-Verzeichnis nach `imported/`; entfernt Altlasten früherer Fassungen | eine gesammelte Vorschau |
 | `project-structure` | verschiebt und benennt Dateien um (`git mv`, bei Aufteilung `git rm`), legt Ordner an, schreibt den Abschnitt `## Ablage` in die Regeldatei und legt eine `CLAUDE.md` an, wenn weder `CLAUDE.md` noch `AGENTS.md` existiert; vorgeschlagene Artefakte legt es nach Freigabe unter `.claude/` an | eine gesammelte Vorschau, für `.claude/` zusätzlich eine eigene Bestätigung |
@@ -106,7 +108,7 @@ Die vollständige Referenz je Skill mit allen Aufrufvarianten, Vorbedingungen, F
 | `session-handoff` | eine Übergabedatei | keine, der Aufruf ist die Freigabe |
 | `session-resume` | löscht die Übergabedatei | ausdrückliche Bestätigung |
 
-`plan-execute` zielt auf den **Auto mode** von Claude Code. Laut Doku senkt der Auto mode die Zahl der Rückfragen, garantiert aber keine Sicherheit. Ohne ihn läuft der Skill ebenfalls, dann mit den üblichen Rückfragen. Details stehen in [`cmd/README.md`](cmd/README.md) unter „Voraussetzungen für `plan-execute`“.
+`plan-execute` zielt auf den **Auto mode** von Claude Code. Laut Doku senkt der Auto mode die Zahl der Rückfragen, garantiert aber keine Sicherheit. Ohne ihn läuft der Skill ebenfalls, dann mit den üblichen Rückfragen. Details stehen in [`cmd/README.md`](cmd/README.md) unter „Voraussetzungen für `plan-execute`“. `plan-goal` braucht dazu `/goal`, also einen vertrauenswürdigen Workspace und keine gesperrten Hooks; siehe dort „Voraussetzungen für `plan-goal`“.
 
 `project-settings` schreibt **Permission-Regeln**, darunter ein weit gefasstes `Read(//**)` mit einer deny-Liste für Schlüssel und Zugangsdaten. Dieser Kanon ist eine Entscheidung für meine Maschine und mein Arbeitsprofil, keine allgemeine Empfehlung. Lies [`permission-kanon.md`](cmd/skills/project-settings/references/permission-kanon.md), bevor du ihn übernimmst; dort steht zu jeder Regel, was sie leistet und was nicht.
 
@@ -116,7 +118,7 @@ In Projekten, die mit älteren Fassungen eingerichtet wurden, räumt `project-se
 
 ## Modell
 
-Die Skills sind für Claude Opus 5.5 und Claude Fable 5.2 ausgelegt und auf beiden mit der Eval-Suite gemessen (Stand 0.25.0). Kein Skill setzt ein Modell; sie laufen mit der Einstellung deiner Sitzung. Für andere Modelle liegt keine Messung vor. Die Zahlen stehen in [`DESIGN.md`](DESIGN.md).
+Die Skills sind für Claude Opus 5.5 und Claude Fable 5.2 ausgelegt; die messbaren Fälle der Eval-Suite sind auf beiden gemessen (Stand 0.25.0), für `plan-goal` gibt es keinen Fall. Kein Skill setzt ein Modell; sie laufen mit der Einstellung deiner Sitzung. Für andere Modelle liegt keine Messung vor. Die Zahlen stehen in [`DESIGN.md`](DESIGN.md).
 
 ## Repo klonen und mitentwickeln
 

@@ -2,6 +2,19 @@
 
 Versionen des `cmd`-Plugins. Quelle der Wahrheit für die Versionsnummer ist `cmd/.claude-plugin/plugin.json`.
 
+## 0.28.0
+
+Neuer Skill `plan-goal`: setzt einen reviewten Plan statt `plan-execute` unter einem `/goal` von Claude Code um.
+
+- **`/cmd:plan-goal`** schneidet den Plan vor dem ersten Schritt ab, den nur der Nutzer erledigen kann oder der ohne Rückweg wirkt (Login, Freigabe, Push, Merge, Deploy, Senden, Löschen ungesicherter Daten), und prüft am zugeschnittenen Teil, ob ein Goal passt: mindestens zwei Schritte, mindestens ein Kriterium, das ein Befehl mit Ausgabe im Verlauf belegt, keine subjektiven Kriterien. Passt es nicht, rät er mit Grund ab und verweist auf `plan-execute`.
+- **Die Bedingung** nennt den Endzustand mit Prüfbefehlen samt `exit=$?`, verlangt den Bericht eines Endprüfers mit frischem Kontext und trägt eine Turn-Grenze N = max(10, 3 × Goal-Schritte). Auf dem Weg über die `/goal`-Zeile kommt eine Blockadeklausel dazu; auf dem SetGoal-Weg hält stattdessen PauseGoal an, weil eine Klausel die Pause sonst als erfüllt werten ließe.
+- **Zwei Startwege:** Wo das Werkzeug SetGoal verfügbar ist (nur interaktiv und nicht überall freigeschaltet), schlägt der Skill das Goal mit Freigabedialog vor; sonst gibt er die `/goal`-Zeile zum Eingeben aus. Die Bedingung steht vor `ExitPlanMode` im Chat.
+- **Fortschrittsdatei** immer, im Format von `plan-execute` plus Goal-Zeile, damit `/cmd:plan-execute gross` und `/cmd:plan-goal` gegenseitig fortsetzen.
+- **Headless geprüft** (28.11.2026): ohne Plan Verweis auf `plan-grill`, subjektive Kriterien führen zum Abraten, ein geeigneter Plan bekommt eine Bedingung mit 398 Zeichen. Ein Lauf mit echtem Goal steht noch aus.
+- **Bewusst unverändert:** `plan-execute`, `plan-review`, `plan-grill`, `project-setup`, `project-audit`, `session-handoff` und `session-resume` nennen weiter nur `plan-execute`; die Alternative steht in `cmd/README.md`, die Begründung in `DESIGN.md`.
+- **Mitgezogen:** Zählungen auf dreizehn Skills und 32 Referenzdateien in neun Skills, auch in `permission-kanon.md` von `project-settings`; Pipeline, Voraussetzungen und Referenz in `cmd/README.md`; Root-README; `DESIGN.md`; Transkripte; `scripts/smoke.sh` mit eigenem Wegwerf-Verzeichnis; `CLAUDE.md` (zwei Zählungen).
+- **Plugin-Beschreibung** um `plan-goal` ergänzt, 484 Zeichen.
+
 ## 0.27.2
 
 Dokumentation auf den belegten Stand gebracht (Claude-Code-Doku und Messung vom 28. November 2026, Claude Code 2.1.331); das Verhalten der Skills ist unverändert.

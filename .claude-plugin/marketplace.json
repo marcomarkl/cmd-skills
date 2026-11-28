@@ -11,7 +11,7 @@
     {
       "name": "cmd",
       "source": "./cmd",
-      "description": "Deutschsprachiges Planungs-Toolkit: Vorhaben klären (plan-grill), Plan reviewen (plan-review), umsetzen (plan-execute), Projekt-Einrichtung lotsen (project-setup), Settings einrichten (project-settings), Ablage strukturieren (project-structure), Prompttext prüfen (project-audit), CLAUDE.md härten (project-rules) und kuratieren (project-curate), aus der Session lernen (session-learn), Arbeitsstand übergeben (session-handoff) und im neuen Fenster aufnehmen (session-resume).",
+      "description": "Deutschsprachiges Planungs-Toolkit: Vorhaben klären (plan-grill), Plan reviewen (plan-review), umsetzen (plan-execute) oder unter einem Goal umsetzen (plan-goal), Einrichtung lotsen (project-setup), Settings einrichten (project-settings), Ablage ordnen (project-structure), Prompttext prüfen (project-audit), CLAUDE.md härten (project-rules) und kuratieren (project-curate), aus der Session lernen (session-learn), Stand übergeben (session-handoff) und neu aufnehmen (session-resume).",
       "author": {
         "name": "Marco Markl"
       },

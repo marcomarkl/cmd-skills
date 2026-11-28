@@ -1,6 +1,6 @@
 # cmd: Planungs-Toolkit für Claude Code
 
-Zwölf Skills in drei Familien: Planen (klären, reviewen, umsetzen), Projekt einrichten (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und Session (lernen, übergeben, wiederaufnehmen). Der Plugin-Name `cmd` (aus `.claude-plugin/plugin.json`) bildet den Namespace, deshalb beginnt jeder Aufruf mit `/cmd:`.
+Dreizehn Skills in drei Familien: Planen (klären, reviewen, umsetzen, unter einem Goal umsetzen), Projekt einrichten (lotsen, Settings, Ablage, prüfen, härten, kuratieren) und Session (lernen, übergeben, wiederaufnehmen). Der Plugin-Name `cmd` (aus `.claude-plugin/plugin.json`) bildet den Namespace, deshalb beginnt jeder Aufruf mit `/cmd:`.
 
 Installieren in einem Schritt, ab Claude Code 2.1.292:
 
@@ -19,6 +19,7 @@ Die Skills sind deutschsprachige Prompts. Sie steuern Claude auf Deutsch.
 | `/cmd:plan-grill [vorhaben]` | Interviewt dich zu einem Vorhaben, klärt die Entscheidungen in Abhängigkeits- und Tragweitenreihenfolge (tragende einzeln, unabhängige als Runde, „ja“ nimmt die Empfehlung an), protokolliert sie revidierbar und legt sie nach deiner Bestätigung als Plan an. | Am Anfang, wenn das Vorhaben noch unscharf ist. |
 | `/cmd:plan-review [fokus]` | Reviewt den zuletzt erstellten Plan in wechselnden Blickwinkeln und arbeitet die belastbaren Befunde direkt ein. Hat der Plan mehr als sechs Schritte und gibt es ein Werkzeug für Subagenten, prüfen in Runde 1 mehrere Prüfer parallel. | Sobald ein Plan steht, aus `plan-grill` oder `/plan`, bevor du ihn umsetzt. |
 | `/cmd:plan-execute [hinweis]` | Verlässt den Plan-Modus, setzt den Plan vollständig um und prüft jeden Schritt an einem beobachtbaren Kriterium. Große Pläne führt er in einer Fortschrittsdatei und lässt sie am Ende unabhängig prüfen. Bei einem Fund außerhalb des Plans oder einer Klassifikator-Blockade hält er an und fragt. | Nach dem Review. |
+| `/cmd:plan-goal [hinweis]` | Setzt den Plan statt `plan-execute` unter einem `/goal` um: schneidet vor Schritten ab, die nur du erledigen kannst oder die ohne Rückweg wirken, baut eine prüfbare Bedingung aus Prüfbefehlen, Endprüfer und Turn-Grenze und schlägt sie zur Freigabe vor oder gibt sie als `/goal`-Zeile aus. Passt kein Goal, rät er mit Grund ab. | Nach dem Review, wenn der Plan über mehrere Züge ohne dich laufen soll und sein Ende sich mit Befehlen prüfen lässt. |
 | `/cmd:project-setup` | Erhebt vier Fakten am Projekt und gibt die geordnete Aufrufliste der fünf Einrichtungs-Skills aus, je Schritt mit Aufruf, Vorbedingung, angefasstem Bereich und Abnahmekriterium. Richtet selbst nichts ein. | Zuerst, bevor du die fünf einrichtenden `project-`Skills fährst. |
 | `/cmd:project-settings` | Setzt die `.claude/settings.json` auf einen festen Kanon, entdoppelt die Permission-Listen, legt den Zeitanker-Hook an und holt Auto-Memory-Einträge in die `CLAUDE.md` oder eine Repo-Datei. | Beim Einrichten eines Projekts, danach bei Bedarf erneut. |
 | `/cmd:project-structure [fokus oder pfad]` | Bringt die Ablage auf einen belegten Kanon, sammelt Streudateien ein und schlägt projekteigene Skills, Subagents und `paths:`-Regeln vor. Verschiebt nur mit Verlagerungs-Register und Verlustnachweis. | Wenn die `CLAUDE.md` zuwächst oder Wissen verstreut liegt. |
@@ -29,7 +30,7 @@ Die Skills sind deutschsprachige Prompts. Sie steuern Claude auf Deutsch.
 | `/cmd:session-handoff [fokus]` | Verdichtet den laufenden Arbeitsstand in eine kurze Übergabedatei (eine vorhandene, sonst am Ablage-Ort für Wissen, sonst `HANDOFF.md` im Projektroot), damit ein frisches Fenster ohne den bisherigen Verlauf weiterarbeiten kann. | Wenn das Kontextfenster knapp wird. |
 | `/cmd:session-resume [pfad]` | Nimmt die Übergabedatei im frischen Fenster auf, prüft ihren Stand gegen das Projekt, legt den nächsten Schritt vor und räumt die Datei nach deiner Bestätigung weg. | Im neuen Fenster, direkt nach einem Handoff. |
 
-Alle zwölf tragen `disable-model-invocation: true`. Sie laden nur auf deinen Aufruf hin, nie automatisch; es sind Abläufe, deren Zeitpunkt du bestimmst.
+Alle dreizehn tragen `disable-model-invocation: true`. Sie laden nur auf deinen Aufruf hin, nie automatisch; es sind Abläufe, deren Zeitpunkt du bestimmst.
 
 Keiner setzt ein Modell oder eine Denktiefe, sie laufen mit der Einstellung deiner Sitzung. Willst du für einen Lauf mehr Tiefe, heb den Effort der Sitzung.
 
@@ -37,16 +38,19 @@ grill und review teilen sich den Plan nach Gegenstand: grill klärt die Entschei
 
 ## Pipeline
 
-Die drei plan-Skills bilden eine Kette um den Plan-Modus, jede Naht mit einem klaren Vertrag:
+Die vier plan-Skills bilden eine Kette um den Plan-Modus, jede Naht mit einem klaren Vertrag. Am Ende steht eine von zwei Varianten:
 
 ```
 plan-grill        →  plan-review  →  plan-execute
- (klärt und baut)    (härtet)        (verlässt den Plan-Modus, setzt um)
+ (klärt und baut)    (härtet)        (verlässt den Plan-Modus, setzt um, fragt bei Blockaden)
+                                 ↘  plan-goal
+                                     (verlässt den Plan-Modus, setzt unter einem /goal um)
 ```
 
 - grill → review: grill interviewt, gibt die Schlussnotiz aus und legt nach deiner Bestätigung den Plan an, mit Context, globalen Vorgaben, Schritten samt Kriterium, dem Entscheidungs-Ledger und den erhobenen Belegen. Ist der Plan-Modus nicht aktiv, bietet er vorher `EnterPlanMode` an; ein Plan außerhalb des Plan-Modus wäre für review und execute nicht dasselbe Artefakt. `/plan` brauchst du nur, wenn du ohne Interview direkt planen willst.
-- review → execute: review arbeitet auf dem bestehenden Plan und härtet ihn in Runden; das Ergebnis ersetzt den Plan. Stammt der Plan nicht aus `plan-grill`, endet der Plan-Modus davor mit seiner Freigabefrage. Die lehnst du ab und rufst `plan-review` auf; freigegeben wird erst, wenn `plan-execute` den Plan-Modus verlässt.
+- review → execute: review arbeitet auf dem bestehenden Plan und härtet ihn in Runden; das Ergebnis ersetzt den Plan. Stammt der Plan nicht aus `plan-grill`, endet der Plan-Modus davor mit seiner Freigabefrage. Die lehnst du ab und rufst `plan-review` auf; freigegeben wird erst, wenn `plan-execute` oder `plan-goal` den Plan-Modus verlässt.
 - execute: execute erwartet je Schritt ein beobachtbares Kriterium. Fehlt eins, leitet er das schwächste hinreichende selbst ab.
+- goal: goal braucht zusätzlich Kriterien, die ein Befehl mit Ausgabe im Verlauf belegt, weil der Evaluator von `/goal` nur den Verlauf liest. Fehlen sie oder sind sie subjektiv, verweist er auf `plan-execute`. Beide führen dieselbe Fortschrittsdatei, deshalb kann der eine fortsetzen, wo der andere aufhörte.
 
 Jeder Skill ist einzeln nutzbar; die Kette ist ein Angebot, keine Pflicht.
 
@@ -80,7 +84,7 @@ Zu `session-learn` ist das Verhältnis komplementär: `project-settings` schalte
 
 ## Referenz je Skill
 
-Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Ausgabe aussieht, steht nicht hier: Sechs Skills führen ein vollständiges Beispiel in ihrem `references/beispiel.md`, und die Form der mehrturnigen Abläufe zeigt [`examples/transcripts.md`](https://github.com/marcomarkl/cmd-skills/blob/main/examples/transcripts.md).
+Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Ausgabe aussieht, steht nicht hier: Sieben Skills führen ein vollständiges Beispiel in ihrem `references/beispiel.md`, und die Form der mehrturnigen Abläufe zeigt [`examples/transcripts.md`](https://github.com/marcomarkl/cmd-skills/blob/main/examples/transcripts.md).
 
 ### /cmd:plan-grill
 
@@ -88,9 +92,9 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Argument: das Vorhaben, ein bestehender Plan oder eine einzelne Entscheidung. Leer bestimmt der Skill den Gegenstand aus dem Gespräch; ist er unklar, ist das seine erste Frage.
 - Vorbedingung: keine.
 - Fasst an: während des Interviews nichts. Danach genau eine Datei, den Plan.
-- Freigabe: Zuerst bestätigst du den Gegenstand, den der Skill in einem Satz wiedergibt. Am Ende bestätigst du die Schlussnotiz, dann den Wechsel in den Plan-Modus, falls er nicht aktiv ist. `ExitPlanMode` ruft der Skill nicht auf; das macht `plan-execute`.
+- Freigabe: Zuerst bestätigst du den Gegenstand, den der Skill in einem Satz wiedergibt. Am Ende bestätigst du die Schlussnotiz, dann den Wechsel in den Plan-Modus, falls er nicht aktiv ist. `ExitPlanMode` ruft der Skill nicht auf; das macht `plan-execute` oder `plan-goal`.
 - Ergebnis: eine Plandatei mit Context, globalen Vorgaben, nummerierten Schritten mit Kriterium (`automatisch` oder `manuell`, dazu `unabhängig`, wo ein Schritt parallel laufen kann), Entscheidungs-Ledger, den erhobenen Belegen samt Erhebungszeitpunkt und den offenen Punkten, dazu die Schlussnotiz im Chat. Über die Kennung im Ledger nimmst du einzelne Entscheidungen später zurück.
-- Randfälle: Bittest du unterwegs um Umsetzung, verweist er auf `plan-execute`. Auf „weiß nicht“ trägt er seine Empfehlung als vorläufige Entscheidung ein und legt sie in der Schlussnotiz zur Bestätigung vor. Nimmst du eine Entscheidung zurück, gehen die davon abhängigen zurück in den Pool. Ist die Faktenerhebung lang und hängen Entscheidungen an keinem Fakt, darf er die Erhebung einem Subagenten geben und diese Entscheidungen schon währenddessen fragen; in der Regel erhebt er selbst.
+- Randfälle: Bittest du unterwegs um Umsetzung, verweist er auf `plan-execute` (oder `plan-goal`). Auf „weiß nicht“ trägt er seine Empfehlung als vorläufige Entscheidung ein und legt sie in der Schlussnotiz zur Bestätigung vor. Nimmst du eine Entscheidung zurück, gehen die davon abhängigen zurück in den Pool. Ist die Faktenerhebung lang und hängen Entscheidungen an keinem Fakt, darf er die Erhebung einem Subagenten geben und diese Entscheidungen schon währenddessen fragen; in der Regel erhebt er selbst.
 
 ### /cmd:plan-review
 
@@ -111,6 +115,16 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 - Freigabe: Der Skill hält an und fragt, wenn er einen substanziellen Fund außerhalb des Plans macht oder der Sicherheitsklassifikator eine Aktion blockiert. Abweichungen innerhalb eines Planschritts korrigiert er selbst.
 - Ergebnis: der umgesetzte Plan, dazu ein Abschlussbericht mit dem Kriterium je Schritt, den Abweichungen samt Ursache und etwaigen offenen Blockern. Committet wird nicht ungefragt.
 - Randfälle: Gibt es für einen Schritt ehrlich kein Kriterium, markiert er ihn als erledigt ohne unabhängige Verifikation. Läuft die Sitzung unbeaufsichtigt, wird ein blockierter Schritt zum offenen Blocker. Ein großer Plan (mehr als sechs Schritte oder mehr als zehn Dateien) bekommt die Fortschrittsdatei; jeder Schritt wird direkt nach seiner Verifikation abgehakt, und liegt die Datei beim Start schon vor, setzt der Skill beim ersten offenen Schritt fort. Am Ende prüft ein Prüfer mit frischem Kontext jedes Kriterium am Projektzustand; ohne Werkzeug für Subagenten entfällt das, und der Bericht sagt es. Die Fortschrittsdatei gehört nicht in den Commit, der Bericht bietet an, sie zu löschen. Schritte mit dem Vermerk `unabhängig` können parallel an Subagenten gehen, alle übrigen setzt der Skill selbst um.
+
+### /cmd:plan-goal
+
+- Aufruf: `/cmd:plan-goal` · `/cmd:plan-goal ohne Schritt 5`
+- Argument: ein Hinweis zur Ausführung. Leer arbeitet der Skill allein nach dem Plan.
+- Vorbedingung: ein fertiger Plan im Plan-Modus, ein in dieser Sitzung freigegebener Plan oder ein Plan, auf den eine Fortschrittsdatei zeigt. Für das Goal selbst gelten die Voraussetzungen weiter unten.
+- Fasst an: was der Plan bis zum Schnitt vorsieht, dazu immer eine Fortschrittsdatei im Format von `plan-execute`, mit der Goal-Bedingung im Kopf. Setzt ein Sitzungsziel, entweder über das Werkzeug SetGoal oder über die `/goal`-Zeile, die du selbst eingibst.
+- Freigabe: Vor `ExitPlanMode` zeigt der Skill die Bedingung, den Zuschnitt und deine Handgriffe. Gibst du frei, beginnt auf dem SetGoal-Weg die Umsetzung; auf dem `/goal`-Weg gibt der Skill die Zeile aus und beendet den Zug, und die Umsetzung beginnt mit dem Zug, den das eingegebene Goal startet. Auf dem SetGoal-Weg fragt Claude Code zusätzlich mit einem Dialog, bevor das Goal gilt. Unter dem Goal hält der Skill nur bei einem benannten Blocker an: Login oder Zugang, Freigabe, Fund außerhalb des Plans, Klassifikator-Blockade, ein unerfüllbarer Schritt, ein bleibender Befund des Endprüfers.
+- Ergebnis: der umgesetzte Teil des Plans, jedes Kriterium mit Befehl und Ausgabe im Verlauf belegt, ein Bericht eines Endprüfers mit frischem Kontext und ein Abschlussbericht. Er nennt, ob die Bedingung über das Kriterium erfüllt ist (nur das ist Erfolg) oder über die Turn-Grenze oder einen Blocker, dazu deine offenen Handgriffe und die `manuell`-Kriterien zur Abnahme. Committet wird nicht ungefragt.
+- Randfälle: Schritte, die nur du erledigen kannst oder die ohne Rückweg wirken (Push, Merge, Deploy, Senden, Löschen ungesicherter Daten), schneiden das Goal davor ab; liegen sie in der Mitte, setzt ein erneuter Aufruf von `plan-goal` oder `/cmd:plan-execute gross` danach fort. Hat der Teil weniger als zwei Schritte, keinen Schritt mit einem Kriterium, das ein Befehl belegt, oder nur subjektive Kriterien, rät der Skill ab und verweist auf `plan-execute`. Passt die Bedingung nicht in 500 Zeichen, fehlt SetGoal oder meldet es einen Fehler, gibt er die `/goal`-Zeile aus. Eine Fortschrittsdatei eines anderen Plans überschreibt er nicht, sondern fragt; ist in einer passenden der erste offene Schritt einer, den nur du erledigen kannst, prüft er zuerst dessen Kriterium. Ohne Plan verweist er auf `/cmd:plan-grill` oder `/plan`. Lehnst du `ExitPlanMode` ab, gibt es kein Goal und keine Umsetzung, nur den Verweis auf `/cmd:plan-review`. Fehlt `ExitPlanMode` (headless), endet er nach der Bedingung.
 
 ### /cmd:project-setup
 
@@ -204,7 +218,7 @@ Je Skill dieselben sieben Angaben in derselben Reihenfolge. Wie eine fertige Aus
 
 ## Für welches Modell das gebaut ist
 
-Die Skills sind für Claude Opus 5.5 und Claude Fable 5.2 ausgelegt und auf beiden mit der Eval-Suite gemessen (Stand 0.25.0). Kein Skill setzt `model` oder `effort` im Frontmatter; sie laufen mit der Einstellung deiner Sitzung. Für Sonnet, Haiku und ältere Modelle gibt es keine Messung, deshalb auch keine Empfehlung, in keine Richtung.
+Die Skills sind für Claude Opus 5.5 und Claude Fable 5.2 ausgelegt; die messbaren Fälle der Eval-Suite sind auf beiden gemessen (Stand 0.25.0), für `plan-goal` gibt es keinen Fall. Kein Skill setzt `model` oder `effort` im Frontmatter; sie laufen mit der Einstellung deiner Sitzung. Für Sonnet, Haiku und ältere Modelle gibt es keine Messung, deshalb auch keine Empfehlung, in keine Richtung.
 
 Wie die Skills mit den Unterschieden der Prompting-Leitfäden beider Modelle umgehen und welche Werte die Eval-Suite gemessen hat, steht in [`DESIGN.md`](https://github.com/marcomarkl/cmd-skills/blob/main/DESIGN.md) unter „Abgleich mit den Prompting-Leitfäden“ und „Was die Eval-Suite messen kann und was nicht“.
 
@@ -220,9 +234,20 @@ Zielmodus für die Umsetzung ist der Auto mode. Ohne ihn läuft der Skill ebenfa
 
 Der Auto mode senkt die Zahl der Rückfragen, garantiert aber keine Sicherheit.
 
+## Voraussetzungen für `plan-goal`
+
+`plan-goal` setzt ein Sitzungsziel mit `/goal`: Nach jedem Zug prüft ein getrennter Evaluator, ob die Bedingung erfüllt ist, und solange nicht, arbeitet Claude weiter. Laut Doku von Claude Code (Stand 28. November 2026, Version 2.1.331):
+
+- `/goal` braucht einen vertrauenswürdigen Workspace und ist nicht verfügbar, wenn `disableAllHooks` oder `allowManagedHooksOnly` gesetzt ist.
+- Die Bedingung darf bis 4.000 Zeichen lang sein. Der Evaluator führt keine Befehle aus und liest keine Dateien; er urteilt nur über den Verlauf. Deshalb verlangt die Bedingung Befehle, deren Ausgabe im Verlauf steht.
+- Ein Goal ändert den Permission-Modus nicht. Soll der Lauf ohne dich durchgehen, wähl beim Verlassen des Plan-Modus Auto mode (siehe oben).
+- Mit `/goal` ohne Argument siehst du Bedingung, Laufzeit, Züge, Tokenverbrauch und die letzte Begründung des Evaluators, mit `/goal clear` beendest du das Goal. Ein eigenes Kostenlimit hat `/goal` nicht; die Turn-Grenze in der Bedingung ist weich.
+
+Das Werkzeug SetGoal, über das der Skill das Goal selbst vorschlägt, steht nicht in der Doku. Laut Programmtext gibt es es nur in interaktiven lokalen Sitzungen, und auch dort nicht überall. Fehlt es, gibt der Skill die `/goal`-Zeile aus, die du eingibst; das ist der Regelfall.
+
 ## Referenzdateien
 
-Acht Skills laden Referenzdateien nach, sobald sie laufen: `plan-execute` (eine, nur bei einer Klassifikator-Blockade), `plan-grill` und `plan-review` (je ein Ausgabebeispiel), `project-rules` (zehn Kataloge und sieben Arbeitsdateien, dazu die zwei Kanon-Dateien von `project-structure`), `project-audit` (zwei), `project-curate` (zwei, dazu bei Bedarf die Kataloge von `project-rules`), `project-settings` (zwei) und `project-structure` (vier). Diese 30 Dateien liegen im Plugin-Verzeichnis, also außerhalb deines Projekts: installiert unter `~/.claude/plugins/cache/`, über claude.ai synchronisiert unter `~/.claude/plugins/synced/`.
+Neun Skills laden Referenzdateien nach, sobald sie laufen: `plan-execute` (eine, nur bei einer Klassifikator-Blockade), `plan-goal` (zwei: Ablauf und Beispiel), `plan-grill` und `plan-review` (je ein Ausgabebeispiel), `project-rules` (zehn Kataloge und sieben Arbeitsdateien, dazu die zwei Kanon-Dateien von `project-structure`), `project-audit` (zwei), `project-curate` (zwei, dazu bei Bedarf die Kataloge von `project-rules`), `project-settings` (zwei) und `project-structure` (vier). Diese 32 Dateien liegen im Plugin-Verzeichnis, also außerhalb deines Projekts: installiert unter `~/.claude/plugins/cache/`, über claude.ai synchronisiert unter `~/.claude/plugins/synced/`.
 
 Lesen außerhalb des Arbeitsverzeichnisses braucht eine Freigabe. Gemessen am 28. November 2026 gegen Claude Code 2.1.331: Headless (`claude -p`) im Standardmodus scheitert jeder dieser Zugriffe, auch unter `~/.claude/`, und der Skill hält an, statt aus dem Gedächtnis zu arbeiten. Interaktiv ist das nicht gemessen; die Doku nimmt Dateien, die Claude Code selbst braucht, darunter Plugins unter `~/.claude/`, von Lese-Prompts aus, die Headless-Messung bestätigt das nicht. `project-settings` setzt mit `Read(//**)` die Regel, die das deckt; sie wirkt aber erst nach dem Workspace-Trust-Dialog, also nicht im Lauf, der sie gerade schreibt. Rechne beim ersten Lauf im Projekt mit Rückfragen, headless mit einem Abbruch. Im Dev-Loop mit `--plugin-dir` hilft `--add-dir` auf das Plugin-Verzeichnis.
 
@@ -255,6 +280,9 @@ cmd/
     ├── plan-execute/
     │   ├── SKILL.md
     │   └── references/auto-mode.md         # bei einer Klassifikator-Blockade
+    ├── plan-goal/
+    │   ├── SKILL.md
+    │   └── references/                     # Goal-Werkzeuge, Fortschrittsdatei, Endprüfer und Bericht; Beispiel
     ├── plan-grill/
     │   ├── SKILL.md
     │   └── references/beispiel.md          # Schlussnotiz als Vorbild

@@ -2,7 +2,7 @@
 
 Diese Datei dokumentiert die erwartete Form der Abläufe, die `scripts/smoke.sh` nicht erreicht: Bei den mehrschrittigen Skills sieht ein `claude -p`-Einzelaufruf nur den Eröffnungszug, bei `session-handoff` nur den Zweig ohne Gesprächsverlauf. Sie ist kein Test, sondern Referenz dafür, wie die Ausgabe gegliedert sein soll.
 
-Das Repo hat drei Testartefakte mit getrennten Aufgaben. Diese Datei zeigt die Form der vollen mehrturnigen Abläufe. Den Ladecheck übernimmt `scripts/smoke.sh` (ein Lauf je Skill, Mustervergleich auf den Eröffnungszug), die Qualität der Ausgabe prüft die Eval-Suite unter `cmd/evals/` (drei Läufe je Fall, Grader gegen Datei, Verlauf und Antwort, Vergleich Stand gegen Stand). Sechs Skills führen in `references/beispiel.md` ein vollständig ausgefülltes Einzelbeispiel, das sie zur Laufzeit laden: `plan-grill`, `plan-review`, `project-audit`, `project-curate`, `project-rules` und `project-structure`. Diese Datei zeigt dagegen den Ablauf über mehrere Turns.
+Das Repo hat drei Testartefakte mit getrennten Aufgaben. Diese Datei zeigt die Form der vollen mehrturnigen Abläufe. Den Ladecheck übernimmt `scripts/smoke.sh` (ein Lauf je Skill, Mustervergleich auf den Eröffnungszug), die Qualität der Ausgabe prüft die Eval-Suite unter `cmd/evals/` (drei Läufe je Fall, Grader gegen Datei, Verlauf und Antwort, Vergleich Stand gegen Stand). Sieben Skills führen in `references/beispiel.md` ein vollständig ausgefülltes Einzelbeispiel, das sie zur Laufzeit laden: `plan-goal`, `plan-grill`, `plan-review`, `project-audit`, `project-curate`, `project-rules` und `project-structure`. Diese Datei zeigt dagegen den Ablauf über mehrere Turns.
 
 ## plan-grill
 
@@ -86,6 +86,37 @@ Start: <Zeitpunkt> · Start-Commit: <hash> (oder „kein Versionsstand“)
 Jeder Schritt wird direkt nach seiner Verifikation abgehakt. Nach dem letzten Schritt prüft ein Prüfer mit frischem Kontext jedes Kriterium am Projektzustand: je Schritt bestanden, nicht bestanden oder nicht prüfbar, mit Beleg. Ohne Werkzeug für Subagenten entfällt diese Endprüfung, und der Bericht sagt das.
 
 **Abschlussbericht** (Chat-Notiz, nach der Umsetzung), das Ergebnis im ersten Satz: je Planschritt, was umgesetzt und womit verifiziert wurde (beobachtetes Kriterium und Ergebnis); aufgetretene Abweichungen samt Korrektur; Klassifikator-Blockaden und Reaktion; substanzielle Funde außerhalb des Plans und wie der Nutzer entschied; offene Blocker; bei großen Plänen das Ergebnis der Endprüfung und der Pfad der Fortschrittsdatei samt Angebot, sie zu löschen; zuletzt der Commit-Status mit Angebot und dem nächsten Schritt.
+
+## plan-goal
+
+**Eröffnungszug:** Der Skill liest `references/ablauf.md` und eine vorhandene Fortschrittsdatei, schneidet den Plan zu, prüft die Eignung und bestimmt den Weg, alles noch im Plan-Modus. Ohne Plan verweist er auf `plan-grill` oder `/plan` und endet; diesen Zweig prüft `scripts/smoke.sh`. Keine Datei wird geschrieben.
+
+**Abraten**, wenn der zugeschnittene Teil weniger als zwei Schritte hat, kein Kriterium sich mit einem Befehl belegen lässt oder die Kriterien subjektiv sind:
+
+```
+Kein Goal. <Grund, am Plan belegt>. Der Evaluator urteilt nur über den Verlauf; ein Goal liefe
+bis zur Turn-Grenze, ohne dass „fertig“ prüfbar wäre.
+Setz den Plan mit /cmd:plan-execute um.
+```
+
+**Sonst die Ausgabe vor `ExitPlanMode`:**
+
+```
+Zuschnitt: Das Goal umfasst die Schritte <a> bis <b>. Schritt <c> (<Push, Freigabe, …>) bleibt
+dein Handgriff nach dem Goal.
+Weg: /goal-Zeile | SetGoal
+Bedingung (<n> Zeichen): <Endzustand mit Prüfbefehlen und exit=$?>, und der zuletzt zitierte
+Bericht des Endprüfers meldet die Goal-Schritte als bestanden oder nicht prüfbar mit Grund,
+oder <N> Züge sind erreicht[, oder die letzte Antwort meldet einen Blocker, den nur der Nutzer
+lösen kann, mit Art und Beleg]
+Ein Goal ändert den Permission-Modus nicht; für einen unbeaufsichtigten Lauf Auto mode wählen.
+```
+
+Die Blockadeklausel in eckigen Klammern steht nur auf dem `/goal`-Weg; N ist max(10, 3 × Goal-Schritte). Dann `ExitPlanMode`. Headless gibt es weder `ExitPlanMode` noch SetGoal; der Skill endet dort nach der Bedingung mit dem Hinweis, den Plan-Modus zu verlassen und ihn erneut aufzurufen.
+
+**Nach der Freigabe** legt er die Fortschrittsdatei an, im Format von `plan-execute` mit der Kopfzeile `Goal-Bedingung: …` und der Marke `· Goal` an den Goal-Schritten. Auf dem `/goal`-Weg folgt die Zeile `/goal <Bedingung>` mit den Voraussetzungen (vertrauenswürdiger Workspace, Hooks nicht gesperrt), und der Zug endet; den nächsten Zug startet das Goal. Auf dem SetGoal-Weg nennt er ein aktives Goal, schlägt die Bedingung mit Freigabedialog vor und beginnt sofort mit der Umsetzung.
+
+**Unter dem Goal** endet jeder Zug mit `Zug k von N, Schritt x von y`; jedes Kriterium steht als Befehl mit Ausgabe im Verlauf. Bei einem Blocker trägt er Art und Beleg in die Fortschrittsdatei ein, pausiert auf dem SetGoal-Weg mit PauseGoal und schreibt die Blocker-Meldung samt Bericht als normale Antwort. Im letzten Zug laufen alle Prüfbefehle erneut, `cat` der Fortschrittsdatei und der zitierte Bericht des Endprüfers stehen im Verlauf, dann der Abschlussbericht: über welches Glied die Bedingung erfüllt sein sollte (nur das Kriterium ist Erfolg), offene Handgriffe, `manuell`-Kriterien zur Abnahme, Goal-Status, Commit-Angebot.
 
 ## project-setup
 

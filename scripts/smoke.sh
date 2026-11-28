@@ -10,9 +10,9 @@
 # das aufheben (permission-modes, "Which mode a session starts in"). Dann kann ein Skill
 # waehrend des Tests eine Datei anlegen (beobachtet bei session-handoff: eine
 # Uebergabedatei im Ablageort des Projekts). Pruefe die eigene Konfiguration, statt
-# die Nebenwirkungsfreiheit anzunehmen. Die beiden session-Laeufe sind deshalb in je
-# ein eigenes leeres Wegwerf-Verzeichnis ausgelagert (siehe SMOKE_TMP); die uebrigen
-# Eintraege laufen weiter im Repo.
+# die Nebenwirkungsfreiheit anzunehmen. Die Laeufe von plan-goal, project-audit,
+# project-curate und den beiden session-Skills sind deshalb in je ein eigenes leeres
+# Wegwerf-Verzeichnis ausgelagert (siehe SMOKE_TMP); die uebrigen laufen im Repo.
 #
 # Drei Testartefakte, drei Zustaendigkeiten, und keines ersetzt ein anderes:
 # Dieses Skript ist der billige LADECHECK — ein Lauf je Skill, Mustervergleich auf
@@ -40,7 +40,7 @@ fi
 # der nachfolgende session-resume-Lauf finden, dessen Muster "keine gefunden" erwartet.
 # Ein gemeinsames Verzeichnis verschoebe die Kopplung nur aus dem Repo heraus.
 SMOKE_TMP="$(mktemp -d)" || { echo "FAIL: kein temporaeres Arbeitsverzeichnis"; exit 1; }
-mkdir -p "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume" "$SMOKE_TMP/audit" "$SMOKE_TMP/curate"
+mkdir -p "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume" "$SMOKE_TMP/audit" "$SMOKE_TMP/curate" "$SMOKE_TMP/goal"
 
 # Vierter Parameter: Arbeitsverzeichnis des Laufs, Default das aktuelle. Der Wechsel
 # bleibt in der Kommandosubstitution lokal, PLUGIN_DIR ist ohnehin absolut.
@@ -68,6 +68,12 @@ run "plan-grill"   "/cmd:plan-grill Beispiel: soll ich Feature X bauen" "steelma
 run "plan-review"  "/cmd:plan-review" "plan|blickwinkel|einordnung|kein plan"
 # execute: braucht freigegebenen Plan -> ExitPlanMode/Bitte um Plan
 run "plan-execute" "/cmd:plan-execute" "plan|freigegeben|exitplanmode|umsetz"
+# goal: im leeren Wegwerf-Verzeichnis ohne Plan. Der Skill muss auf plan-grill oder /plan
+# verweisen, statt ein Goal zu bauen oder fremde Plaene zu suchen. Das enge Muster trifft
+# diesen Zweig und nicht die Ausgabe mit einer Bedingung (gegengeprueft am 28.11.2026).
+# Plan-Modus und SetGoal erreicht ein Einzelaufruf nicht; die Form der vollen Ablaeufe
+# steht in examples/transcripts.md.
+run "plan-goal" "/cmd:plan-goal" "plan-grill|/plan\b" "$SMOKE_TMP/goal"
 # project-setup: Eroeffnungszug sind die vier Feststellungen plus die Aufrufliste (Schritt 0
 # nur ohne Repo, die fuenf Einrichtungs-Skills, Schritt 3a). Erster Skill der Suite OHNE Schreibpfad — der sonst uebliche Vorbehalt
 # fehlt hier nicht aus Versehen, es gibt schlicht keinen Schreibzweig auszunehmen.
@@ -155,7 +161,7 @@ echo
 # Ob das Schreiben erlaubt war, sagt darueber nichts: Es entscheidet nur, ob der Fall
 # ueberhaupt eintreten kann. Leer heisst nebenwirkungsfrei, dann raeumt rmdir sie weg;
 # sonst bleiben sie samt Pfad zur Ansicht stehen.
-for d in "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume" "$SMOKE_TMP/audit" "$SMOKE_TMP/curate"; do
+for d in "$SMOKE_TMP/handoff" "$SMOKE_TMP/resume" "$SMOKE_TMP/audit" "$SMOKE_TMP/curate" "$SMOKE_TMP/goal"; do
   if [ -z "$(ls -A "$d" 2>/dev/null)" ]; then rmdir "$d" 2>/dev/null
   else echo "HINWEIS: $d ist nicht leer — der Lauf hat dort geschrieben:"; ls -A "$d"; fi
 done
